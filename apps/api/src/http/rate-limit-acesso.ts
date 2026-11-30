@@ -15,3 +15,7 @@ export function rateLimitTutorAcesso(chave: string): boolean {
   atual.count += 1;
   return true;
 }
+
+export function resetRateLimitTutorAcesso(): void {
+  buckets.clear();
+}

@@ -79,13 +79,13 @@ export async function criarAnimal(input: AnimalInput) {
     .insert(animais)
     .values({
       tutorId: input.tutor_id,
-      nome: input.nome,
+      nome: input.nome.trim(),
       especieFila: input.especie_fila,
-      especieDetalhe: input.especie_detalhe ?? null,
+      especieDetalhe: input.especie_detalhe?.trim() || null,
       porte: input.porte,
       sexo: input.sexo ?? null,
       castrado: input.castrado ?? null,
-      raca: input.raca ?? null,
+      raca: input.raca?.trim() || null,
       nascidoEm: input.nascido_em ? new Date(input.nascido_em) : null,
     })
     .returning();

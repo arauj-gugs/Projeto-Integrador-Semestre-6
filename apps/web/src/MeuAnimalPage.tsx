@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { api } from "./api";
-import { rotuloEspecie, rotuloPorte } from "./rotulos";
-import { soDigitosTelefone, telefoneDigitosValido } from "./telefone";
+import { rotuloEspecie, rotuloPorte, rotuloSexo } from "./rotulos";
+import { soDigitosTelefone, telefoneEntradaValida } from "./telefone";
 
 type Animal = {
   id: string;
@@ -29,7 +29,7 @@ export function MeuAnimalPage() {
   const [erro, setErro] = useState("");
 
   const telDigitos = soDigitosTelefone(telefone);
-  const telOk = telefoneDigitosValido(telDigitos);
+  const telOk = telefoneEntradaValida(telefone);
   const pinOk = pin.trim().length >= 4;
   const podeEntrar = telOk && pinOk;
 
@@ -98,14 +98,20 @@ export function MeuAnimalPage() {
         <button
           type="submit"
           disabled={!podeEntrar}
+          aria-describedby={podeEntrar ? undefined : "meu-animal-hint"}
           title={
             podeEntrar
               ? undefined
-              : "Preencha telefone válido (só dígitos) e PIN de 4+ caracteres"
+              : "Preencha telefone válido (10 a 15 dígitos, sem letras) e PIN de 4+ caracteres"
           }
         >
           Entrar
         </button>
+        {!podeEntrar ? (
+          <p id="meu-animal-hint" className="muted form-hint">
+            Informe telefone (10 a 15 dígitos, sem letras) e PIN com 4 ou mais caracteres.
+          </p>
+        ) : null}
       </form>
 
       {erro ? <p className="flash flash--erro">{erro}</p> : null}
@@ -125,7 +131,7 @@ export function MeuAnimalPage() {
                   {a.especieDetalhe ? ` / ${a.especieDetalhe}` : ""} ·{" "}
                   {rotuloPorte(a.porte)}
                   {a.raca ? ` · ${a.raca}` : ""}
-                  {a.sexo ? ` · ${a.sexo}` : ""}
+                  {a.sexo ? ` · ${rotuloSexo(a.sexo)}` : ""}
                 </li>
               ))}
             </ul>

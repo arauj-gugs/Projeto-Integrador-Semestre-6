@@ -1,15 +1,23 @@
 import { z } from "zod";
 import { especieSchema, tipoAtendimentoSchema } from "@fila-virtual/contratos";
-import { normalizarTelefoneBr, telefoneBrValido } from "./telefone.js";
+import {
+  normalizarTelefoneBr,
+  telefoneBrValido,
+  telefoneEntradaPermitida,
+} from "./telefone.js";
 
 export const SEXO_ANIMAL = ["macho", "femea", "nao_informado"] as const;
 
 const telefoneEntrada = z
   .string()
-  .min(1)
+  .trim()
+  .min(1, "telefone obrigatorio")
+  .refine(telefoneEntradaPermitida, {
+    message: "telefone deve conter apenas digitos (sem letras)",
+  })
   .transform(normalizarTelefoneBr)
   .refine(telefoneBrValido, {
-    message: "telefone deve ter 10 a 15 digitos, sem letras",
+    message: "telefone deve ter 10 a 15 digitos",
   });
 
 export const tutorBody = z
@@ -22,7 +30,7 @@ export const tutorBody = z
 export const acessoDonoBody = z
   .object({
     telefone: telefoneEntrada,
-    pin: z.string().trim().min(4),
+    pin: z.string().trim().min(4, "pin deve ter pelo menos 4 caracteres"),
   })
   .strict();
 
@@ -31,7 +39,7 @@ export const sexoAnimalSchema = z.enum(SEXO_ANIMAL).nullable().optional();
 export const animalBody = z
   .object({
     tutor_id: z.string().uuid(),
-    nome: z.string().trim().min(1),
+    nome: z.string().trim().min(1, "nome do animal obrigatorio"),
     especie_fila: especieSchema,
     especie_detalhe: z.string().nullable().optional(),
     porte: z.string().min(1),
@@ -55,7 +63,10 @@ export const animalBody = z
 
 export const pesoBody = z
   .object({
-    kg: z.number().positive().max(9999),
+    kg: z.coerce
+      .number()
+      .positive("peso deve ser maior que zero")
+      .max(9999, "peso maximo 9999 kg"),
     medido_em: z.string().datetime().optional(),
   })
   .strict();
@@ -64,7 +75,7 @@ export const termoBody = z
   .object({
     tutor_id: z.string().uuid(),
     animal_id: z.string().uuid(),
-    finalidade: z.string().trim().min(1),
+    finalidade: z.string().trim().min(1, "finalidade obrigatoria"),
   })
   .strict();
 
@@ -77,7 +88,11 @@ export const agendamentoBody = z
     animal_id: z.string().uuid(),
     tipo: tipoAtendimentoSchema,
     inicio_em: z.string().datetime(),
-    duracao_minutos: z.number().int().min(1).max(AGENDA_DURACAO_MAX_MIN),
+    duracao_minutos: z
+      .number()
+      .int("duracao deve ser inteira")
+      .min(1, "duracao minima 1 min")
+      .max(AGENDA_DURACAO_MAX_MIN, "duracao maxima 480 min"),
   })
   .strict()
   .refine(

@@ -342,6 +342,21 @@ fieldset legend {
   border-left: 4px solid var(--alerta-borda);
   background: var(--alerta);
   font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.flash--pin__fechar {
+  padding: 0.15rem 0.5rem;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.form-hint {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
 }
 
 /* —— Recepção —— */
@@ -459,16 +474,20 @@ fieldset legend {
   font-size: 0.95rem;
 }
 
+.em-curso-grid--tv {
+  margin-bottom: 0;
+}
+
 .em-curso--tv {
-  padding: 1.75rem 1.75rem;
+  padding: 1rem 1.25rem;
 }
 
 .em-curso--tv .em-curso__nome:not(.em-curso__nome--vazio) {
-  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-size: clamp(1.35rem, 3.2vw, 2.25rem);
 }
 
 .em-curso__nome--vazio {
-  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  font-size: clamp(1rem, 2vw, 1.35rem);
   opacity: 0.75;
   font-weight: 500;
 }
