@@ -125,7 +125,19 @@ export async function buildApp() {
         }),
       },
     },
-    async (request) => historicoDoDia(request.query),
+    async (request, reply) => {
+      const body = await historicoDoDia(request.query);
+      if ("codigo" in body && body.codigo === 422) {
+        return reply.status(422).send([
+          {
+            codigo: 422 as const,
+            campo: body.campo,
+            mensagem: body.mensagem,
+          },
+        ]);
+      }
+      return body;
+    },
   );
 
   try {

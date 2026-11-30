@@ -151,4 +151,14 @@ describe("histórico do dia (API)", () => {
 
     await app.close();
   });
+
+  it("retorna 422 para dia invalido", async () => {
+    const app = await buildApp();
+    const historico = await app.inject({
+      method: "GET",
+      url: "/historico?dia=2026-13-45",
+    });
+    expect(historico.statusCode).toBe(422);
+    await app.close();
+  });
 });
