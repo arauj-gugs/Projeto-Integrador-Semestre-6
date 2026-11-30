@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from "react";
 import { api } from "./api";
+import { soDigitosTelefone, telefoneDigitosValido } from "./telefone";
 import {
   OPCOES_ESPECIE,
   OPCOES_PORTE,
@@ -115,9 +122,29 @@ export function CadastroPage() {
 
   useEffect(() => {
     if (!pesoAnimalId && animais[0]) setPesoAnimalId(animais[0].id);
-    if (!termoAnimalId && animais[0]) setTermoAnimalId(animais[0].id);
     if (!agendaAnimalId && animais[0]) setAgendaAnimalId(animais[0].id);
-  }, [animais, pesoAnimalId, termoAnimalId, agendaAnimalId]);
+  }, [animais, pesoAnimalId, agendaAnimalId]);
+
+  const animaisDoTutorTermo = useMemo(
+    () => animais.filter((a) => a.tutorId === termoTutorId),
+    [animais, termoTutorId],
+  );
+
+  useEffect(() => {
+    if (!termoTutorId) return;
+    if (
+      termoAnimalId &&
+      !animaisDoTutorTermo.some((a) => a.id === termoAnimalId)
+    ) {
+      setTermoAnimalId(animaisDoTutorTermo[0]?.id ?? "");
+      return;
+    }
+    if (!termoAnimalId && animaisDoTutorTermo[0]) {
+      setTermoAnimalId(animaisDoTutorTermo[0].id);
+    }
+  }, [termoTutorId, animaisDoTutorTermo, termoAnimalId]);
+
+  const hojeIso = new Date().toISOString().slice(0, 10);
 
   useEffect(() => {
     if (!pesoAnimalId) {
@@ -148,13 +175,23 @@ export function CadastroPage() {
     setErro("");
     setMsg("");
     setPinCriado(null);
+    const nome = tutorNome.trim();
+    const tel = soDigitosTelefone(tutorTel);
+    if (!nome) {
+      setErro("Informe o nome do tutor");
+      return;
+    }
+    if (!telefoneDigitosValido(tel)) {
+      setErro("Telefone: use 10 a 15 dígitos (sem letras)");
+      return;
+    }
     try {
       const tutor = await api<Tutor>("/tutores", {
         method: "POST",
         ...perfilEquipe,
         body: JSON.stringify({
-          nome: tutorNome.trim(),
-          telefone: tutorTel.trim(),
+          nome,
+          telefone: tel,
         }),
       });
       setTutorNome("");
@@ -166,8 +203,12 @@ export function CadastroPage() {
           : "Tutor cadastrado",
       );
       await carregar();
-    } catch {
-      setErro("Falha ao cadastrar tutor (telefone obrigatório)");
+    } catch (err) {
+      setErro(
+        err instanceof Error
+          ? err.message
+          : "Falha ao cadastrar tutor (telefone obrigatório)",
+      );
     }
   }
 
@@ -185,7 +226,7 @@ export function CadastroPage() {
           especie_fila: especieFila,
           especie_detalhe: especieDetalhe.trim() || null,
           porte: porte.trim(),
-          sexo: sexo.trim() || null,
+          sexo: sexo || null,
           castrado,
           raca: raca.trim() || null,
           nascido_em: nascidoEm ? new Date(nascidoEm).toISOString() : null,
@@ -232,12 +273,16 @@ export function CadastroPage() {
     setErro("");
     setMsg("");
     try {
+      if (!termoAnimalId) {
+        setErro("Selecione o animal do tutor");
+        return;
+      }
       await api("/termos", {
         method: "POST",
         ...perfilEquipe,
         body: JSON.stringify({
           tutor_id: termoTutorId,
-          animal_id: termoAnimalId || null,
+          animal_id: termoAnimalId,
           finalidade: termoFinalidade.trim(),
         }),
       });
@@ -283,7 +328,7 @@ export function CadastroPage() {
           Guarde o PIN do tutor: <strong>{pinCriado}</strong> (só aparece agora)
         </p>
       ) : null}
-      {msg && !pinCriado ? <p className="flash flash--ok">{msg}</p> : null}
+      {msg ? <p className="flash flash--ok">{msg}</p> : null}
       {erro ? <p className="flash flash--erro">{erro}</p> : null}
 
       <div className="abas" role="tablist" aria-label="Seções do cadastro">
@@ -319,7 +364,9 @@ export function CadastroPage() {
                   value={tutorTel}
                   onChange={(e) => setTutorTel(e.target.value)}
                   required
-                  minLength={8}
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  maxLength={18}
                 />
               </label>
               <button type="submit">Salvar tutor</button>
@@ -392,10 +439,12 @@ export function CadastroPage() {
               </label>
               <label>
                 Sexo
-                <input
-                  value={sexo}
-                  onChange={(e) => setSexo(e.target.value)}
-                />
+                <select value={sexo} onChange={(e) => setSexo(e.target.value)}>
+                  <option value="">—</option>
+                  <option value="macho">Macho</option>
+                  <option value="femea">Fêmea</option>
+                  <option value="nao_informado">Não informado</option>
+                </select>
               </label>
               <label className="check">
                 <input
@@ -417,10 +466,15 @@ export function CadastroPage() {
                 <input
                   type="date"
                   value={nascidoEm}
+                  max={hojeIso}
                   onChange={(e) => setNascidoEm(e.target.value)}
                 />
               </label>
-              <button type="submit" disabled={!animalTutorId}>
+              <button
+                type="submit"
+                disabled={!animalTutorId}
+                title={animalTutorId ? undefined : "Selecione um tutor"}
+              >
                 Salvar animal
               </button>
             </form>
@@ -444,17 +498,21 @@ export function CadastroPage() {
                 </select>
               </label>
               <label>
-                Kg (inteiro)
+                Kg
                 <input
                   type="number"
-                  min={1}
-                  step={1}
+                  min={0.1}
+                  step={0.1}
                   value={pesoKg}
                   onChange={(e) => setPesoKg(e.target.value)}
                   required
                 />
               </label>
-              <button type="submit" disabled={!pesoAnimalId}>
+              <button
+                type="submit"
+                disabled={!pesoAnimalId}
+                title={pesoAnimalId ? undefined : "Selecione um animal"}
+              >
                 Registrar peso
               </button>
               {pesos.length > 0 ? (
@@ -487,13 +545,16 @@ export function CadastroPage() {
                 </select>
               </label>
               <label>
-                Animal (opcional)
+                Animal
                 <select
                   value={termoAnimalId}
                   onChange={(e) => setTermoAnimalId(e.target.value)}
+                  required
                 >
-                  <option value="">—</option>
-                  {animais.map((a) => (
+                  {animaisDoTutorTermo.length === 0 ? (
+                    <option value="">Cadastre um animal deste tutor</option>
+                  ) : null}
+                  {animaisDoTutorTermo.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.nome}
                     </option>
@@ -508,7 +569,15 @@ export function CadastroPage() {
                   required
                 />
               </label>
-              <button type="submit" disabled={!termoTutorId}>
+              <button
+                type="submit"
+                disabled={!termoTutorId || !termoAnimalId}
+                title={
+                  termoTutorId && termoAnimalId
+                    ? undefined
+                    : "Selecione tutor e animal"
+                }
+              >
                 Registrar termo
               </button>
             </form>
@@ -566,12 +635,17 @@ export function CadastroPage() {
                 <input
                   type="number"
                   min={1}
+                  max={480}
                   value={agendaDuracao}
                   onChange={(e) => setAgendaDuracao(e.target.value)}
                   required
                 />
               </label>
-              <button type="submit" disabled={!agendaAnimalId}>
+              <button
+                type="submit"
+                disabled={!agendaAnimalId}
+                title={agendaAnimalId ? undefined : "Selecione um animal"}
+              >
                 Criar agendamento
               </button>
             </form>

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { api } from "./api";
 import { rotuloEspecie, rotuloPorte } from "./rotulos";
+import { soDigitosTelefone, telefoneDigitosValido } from "./telefone";
 
 type Animal = {
   id: string;
@@ -27,21 +28,39 @@ export function MeuAnimalPage() {
   const [dados, setDados] = useState<AcessoResp | null>(null);
   const [erro, setErro] = useState("");
 
+  const telDigitos = soDigitosTelefone(telefone);
+  const telOk = telefoneDigitosValido(telDigitos);
+  const pinOk = pin.trim().length >= 4;
+  const podeEntrar = telOk && pinOk;
+
   async function onAcesso(e: FormEvent) {
     e.preventDefault();
     setErro("");
     setDados(null);
+    if (!podeEntrar) {
+      setErro(
+        !telOk
+          ? "Telefone: use 10 a 15 dígitos (sem letras)"
+          : "PIN deve ter pelo menos 4 caracteres",
+      );
+      return;
+    }
     try {
       const body = await api<AcessoResp>("/tutor/acesso", {
         method: "POST",
         body: JSON.stringify({
-          telefone: telefone.trim(),
+          telefone: telDigitos,
           pin: pin.trim(),
         }),
       });
       setDados(body);
-    } catch {
-      setErro("Telefone ou PIN inválidos");
+    } catch (err) {
+      const status = (err as { status?: number }).status;
+      setErro(
+        status === 429
+          ? "Muitas tentativas; aguarde um minuto"
+          : "Telefone ou PIN inválidos",
+      );
     }
   }
 
@@ -60,13 +79,15 @@ export function MeuAnimalPage() {
             value={telefone}
             onChange={(e) => setTelefone(e.target.value)}
             required
-            minLength={8}
+            inputMode="numeric"
             autoComplete="tel"
+            maxLength={18}
           />
         </label>
         <label>
           PIN
           <input
+            type="password"
             value={pin}
             onChange={(e) => setPin(e.target.value)}
             required
@@ -74,7 +95,17 @@ export function MeuAnimalPage() {
             autoComplete="one-time-code"
           />
         </label>
-        <button type="submit">Entrar</button>
+        <button
+          type="submit"
+          disabled={!podeEntrar}
+          title={
+            podeEntrar
+              ? undefined
+              : "Preencha telefone válido (só dígitos) e PIN de 4+ caracteres"
+          }
+        >
+          Entrar
+        </button>
       </form>
 
       {erro ? <p className="flash flash--erro">{erro}</p> : null}

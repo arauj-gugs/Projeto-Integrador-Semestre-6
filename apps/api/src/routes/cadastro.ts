@@ -1,9 +1,4 @@
 import type { FastifyInstance } from "fastify";
-import { z } from "zod";
-import {
-  especieSchema,
-  tipoAtendimentoSchema,
-} from "@fila-virtual/contratos";
 import {
   criarAgendamento,
   criarAnimal,
@@ -23,65 +18,16 @@ import {
 import { criarAtendimento } from "../fila/memoria.js";
 import { AtendimentoNaoEncontrado } from "../fila/erros-dominio.js";
 import { exigirEquipe, exigirEquipeOuDono } from "../auth/prontuario.js";
-
-const tutorBody = z
-  .object({
-    nome: z.string().min(1),
-    telefone: z.string().min(8),
-  })
-  .strict();
-
-const animalBody = z
-  .object({
-    tutor_id: z.string().uuid(),
-    nome: z.string().min(1),
-    especie_fila: especieSchema,
-    especie_detalhe: z.string().nullable().optional(),
-    porte: z.string().min(1),
-    sexo: z.string().nullable().optional(),
-    castrado: z.boolean().nullable().optional(),
-    raca: z.string().nullable().optional(),
-    nascido_em: z.string().datetime().nullable().optional(),
-  })
-  .strict();
-
-const pesoBody = z
-  .object({
-    kg: z.number().int().positive(),
-    medido_em: z.string().datetime().optional(),
-  })
-  .strict();
-
-const termoBody = z
-  .object({
-    tutor_id: z.string().uuid(),
-    animal_id: z.string().uuid().nullable().optional(),
-    finalidade: z.string().min(1),
-  })
-  .strict();
-
-const agendamentoBody = z
-  .object({
-    animal_id: z.string().uuid(),
-    tipo: tipoAtendimentoSchema,
-    inicio_em: z.string().datetime(),
-    duracao_minutos: z.number().int().positive(),
-  })
-  .strict();
-
-const ingressoAnimalBody = z
-  .object({
-    tipo_atendimento: tipoAtendimentoSchema,
-    marcadores: z.array(z.enum(["reativo", "cio", "isolamento"])),
-  })
-  .strict();
-
-const acessoDonoBody = z
-  .object({
-    telefone: z.string().min(8),
-    pin: z.string().min(4),
-  })
-  .strict();
+import { rateLimitTutorAcesso } from "../http/rate-limit-acesso.js";
+import {
+  acessoDonoBody,
+  agendamentoBody,
+  animalBody,
+  ingressoAnimalBody,
+  pesoBody,
+  termoBody,
+  tutorBody,
+} from "../validacao/cadastro-zod.js";
 
 function semPinParaDono<T extends { pinAcesso?: string }>(row: T): Omit<T, "pinAcesso"> {
   const { pinAcesso: _, ...resto } = row;
@@ -90,6 +36,13 @@ function semPinParaDono<T extends { pinAcesso?: string }>(row: T): Omit<T, "pinA
 
 export async function registerCadastro(app: FastifyInstance): Promise<void> {
   app.post("/tutor/acesso", async (request, reply) => {
+    const ip = request.ip;
+    if (!rateLimitTutorAcesso(ip)) {
+      return reply.status(429).send({
+        codigo: 429,
+        mensagem: "muitas tentativas; aguarde um minuto",
+      });
+    }
     const parsed = acessoDonoBody.safeParse(request.body);
     if (!parsed.success) {
       return reply.status(422).send({ erros: parsed.error.issues });
@@ -291,6 +244,19 @@ export async function registerCadastro(app: FastifyInstance): Promise<void> {
     const tutor = await obterTutor(parsed.data.tutor_id);
     if (!tutor) {
       return reply.status(404).send({ codigo: 404, mensagem: "tutor nao encontrado" });
+    }
+    const animal = await obterAnimal(parsed.data.animal_id);
+    if (!animal) {
+      return reply.status(404).send({ codigo: 404, mensagem: "animal nao encontrado" });
+    }
+    if (animal.tutorId !== parsed.data.tutor_id) {
+      return reply.status(422).send([
+        {
+          codigo: 422,
+          campo: "animal_id",
+          mensagem: "animal nao pertence ao tutor",
+        },
+      ]);
     }
     const termo = await registrarTermo(parsed.data);
     return reply.status(201).send(termo);
