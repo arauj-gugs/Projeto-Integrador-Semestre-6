@@ -13,7 +13,7 @@ const telefoneEntrada = z
   .trim()
   .min(1, "telefone obrigatorio")
   .refine(telefoneEntradaPermitida, {
-    message: "telefone deve conter apenas digitos (sem letras)",
+    message: "telefone deve conter apenas digitos 0-9 e mascara (+, (), -)",
   })
   .transform(normalizarTelefoneBr)
   .refine(telefoneBrValido, {

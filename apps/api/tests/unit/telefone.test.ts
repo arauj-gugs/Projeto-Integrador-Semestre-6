@@ -12,11 +12,12 @@ describe("normalizarTelefoneBr", () => {
     expect(normalizarTelefoneBr("+55 11 3333-4444")).toBe("1133334444");
   });
 
-  it("rejeita letras na entrada mesmo com 10+ dígitos", () => {
+  it("rejeita letras e dígitos não-latinos na entrada mesmo com 10+ dígitos", () => {
     expect(telefoneEntradaPermitida("(11) 99999-8888")).toBe(true);
     expect(telefoneEntradaPermitida("+55 11 99999-8888")).toBe(true);
     expect(telefoneEntradaPermitida("11abc999998888")).toBe(false);
     expect(telefoneEntradaPermitida("11fone9999")).toBe(false);
+    expect(telefoneEntradaPermitida("١١٩٩٩٩٩٨٨٨٨")).toBe(false);
   });
 
   it("valida comprimento entre 10 e 15 dígitos", () => {

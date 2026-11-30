@@ -6,7 +6,7 @@ import {
   type FormEvent,
 } from "react";
 import { api } from "./api";
-import { soDigitosTelefone, telefoneEntradaValida } from "./telefone";
+import { erroTelefoneEntrada, soDigitosTelefone } from "./telefone";
 import {
   OPCOES_ESPECIE,
   OPCOES_PORTE,
@@ -188,8 +188,9 @@ export function CadastroPage() {
       setErro("Informe o nome do tutor");
       return;
     }
-    if (!telefoneEntradaValida(tutorTel)) {
-      setErro("Telefone: use 10 a 15 dígitos (sem letras)");
+    const erroTel = erroTelefoneEntrada(tutorTel);
+    if (erroTel) {
+      setErro(erroTel);
       return;
     }
     const tel = soDigitosTelefone(tutorTel);

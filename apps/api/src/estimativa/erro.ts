@@ -16,7 +16,11 @@ export type ResultadoErro = {
   erro_absoluto_minutos: number;
   duracao_real_minutos: number;
   suspeita: boolean;
-  motivo_suspeita?: "fim_antes_inicio" | "duracao_menor_1min" | "duracao_maior_3x_p90";
+  motivo_suspeita?:
+    | "fim_antes_inicio"
+    | "duracao_menor_1min"
+    | "duracao_maior_3x_p90"
+    | "duracao_maior_teto_sem_referencia";
 };
 
 export function minutosEntre(a: Date, b: Date): number {
@@ -25,7 +29,8 @@ export function minutosEntre(a: Date, b: Date): number {
 
 /**
  * Erro do atendimento (UC-05) e marcação de duração suspeita.
- * Suspeita: fim antes do início, duração &lt; 1 min, ou duração &gt; 3 × p90 do tipo.
+ * Suspeita: fim antes do início, duração < 1 min, duração > 3 × p90 do tipo,
+ * ou duração > 180 min quando não há p90 de referência.
  */
 export function calcularErroAtendimento(
   atendimento: AtendimentoParaErro,
@@ -77,7 +82,7 @@ export function calcularErroAtendimento(
       erro_absoluto_minutos: Math.abs(erro_minutos),
       duracao_real_minutos,
       suspeita: true,
-      motivo_suspeita: "duracao_maior_3x_p90",
+      motivo_suspeita: "duracao_maior_teto_sem_referencia",
     };
   }
 

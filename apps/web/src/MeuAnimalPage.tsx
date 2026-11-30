@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { api } from "./api";
 import { rotuloEspecie, rotuloPorte, rotuloSexo } from "./rotulos";
-import { soDigitosTelefone, telefoneEntradaValida } from "./telefone";
+import { erroTelefoneEntrada, soDigitosTelefone } from "./telefone";
 
 type Animal = {
   id: string;
@@ -29,7 +29,8 @@ export function MeuAnimalPage() {
   const [erro, setErro] = useState("");
 
   const telDigitos = soDigitosTelefone(telefone);
-  const telOk = telefoneEntradaValida(telefone);
+  const erroTel = erroTelefoneEntrada(telefone);
+  const telOk = erroTel === null;
   const pinOk = pin.trim().length >= 4;
   const podeEntrar = telOk && pinOk;
 
@@ -38,11 +39,7 @@ export function MeuAnimalPage() {
     setErro("");
     setDados(null);
     if (!podeEntrar) {
-      setErro(
-        !telOk
-          ? "Telefone: use 10 a 15 dígitos (sem letras)"
-          : "PIN deve ter pelo menos 4 caracteres",
-      );
+      setErro(erroTel ?? "PIN deve ter pelo menos 4 caracteres");
       return;
     }
     try {
@@ -102,14 +99,14 @@ export function MeuAnimalPage() {
           title={
             podeEntrar
               ? undefined
-              : "Preencha telefone válido (10 a 15 dígitos, sem letras) e PIN de 4+ caracteres"
+              : (erroTel ?? "PIN deve ter pelo menos 4 caracteres")
           }
         >
           Entrar
         </button>
         {!podeEntrar ? (
           <p id="meu-animal-hint" className="muted form-hint">
-            Informe telefone (10 a 15 dígitos, sem letras) e PIN com 4 ou mais caracteres.
+            Informe telefone (10 a 15 dígitos 0–9) e PIN com 4 ou mais caracteres.
           </p>
         ) : null}
       </form>
