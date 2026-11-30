@@ -1,0 +1,1389 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fila Virtual | Apresentação do Projeto</title>
+  <style>
+    :root {
+      --papel: #f6f3ee;
+      --tinta: #1c1917;
+      --superficie: #fffdf8;
+      --superficie-2: #efeae2;
+      --borda: #ddd5c8;
+      --acento: #0f6e56;
+      --acento-claro: #e4f3ee;
+      --acento-texto: #fffdf8;
+      --perigo: #9f1239;
+      --alerta: #f3e6c0;
+      --alerta-borda: #c4a35a;
+      --muted: #57534e;
+      --fila-cao: #1d4e89;
+      --fila-cao-bg: #e8f0fa;
+      --fila-gato: #7c3aed;
+      --fila-gato-bg: #f2ecfe;
+      --fila-silvestre: #b45309;
+      --fila-silvestre-bg: #fef3e2;
+      --fila-isolamento: #9f1239;
+      --fila-isolamento-bg: #fce7ed;
+      --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(28, 25, 23, 0.05);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--papel);
+      color: var(--tinta);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--superficie-2);
+      z-index: 40;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--acento);
+      transition: width 240ms ease;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 34px 48px 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 220ms ease, transform 220ms ease;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-bottom: 2px solid var(--superficie-2);
+      padding-bottom: 12px;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--acento);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 4.2vw, 3.3rem);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+    }
+
+    h3 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .lead {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 72ch;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* Layouts */
+    .split {
+      display: grid;
+      grid-template-columns: 0.92fr 1.28fr;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .split-phone {
+      display: grid;
+      grid-template-columns: 1.35fr 0.75fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--superficie);
+      border: 1px solid var(--borda);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-soft {
+      background: var(--superficie-2);
+      border: 1px solid var(--borda);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .card-accent {
+      background: var(--acento-claro);
+      border: 1px solid #b5ddd0;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+    }
+
+    .card-alert {
+      background: var(--alerta);
+      border: 1px solid var(--alerta-borda);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .top-teal { border-top: 4px solid var(--acento); }
+    .top-cao { border-top: 4px solid var(--fila-cao); }
+    .top-gato { border-top: 4px solid var(--fila-gato); }
+    .top-silvestre { border-top: 4px solid var(--fila-silvestre); }
+    .top-iso { border-top: 4px solid var(--fila-isolamento); }
+
+    /* Molduras de evidências (capturas reais) */
+    .evidence {
+      margin: 0;
+      background: var(--superficie);
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(28, 25, 23, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .evidence-bar {
+      background: var(--superficie-2);
+      border-bottom: 1px solid var(--borda);
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      gap: 8px;
+    }
+
+    .evidence-dots {
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .evidence-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #cfc6b8;
+    }
+
+    .evidence img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+      background: #fff;
+    }
+
+    .evidence-phone {
+      max-width: 270px;
+      margin: 0 auto;
+      border-radius: 20px;
+      border: 5px solid #292524;
+    }
+
+    .evidence-phone img {
+      max-height: 410px;
+      object-fit: cover;
+      object-position: top;
+    }
+
+    .evidence-phone .evidence-bar {
+      justify-content: center;
+      background: #292524;
+      color: #d6d3d1;
+      border-bottom: none;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+    }
+
+    .evidence figcaption {
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid var(--superficie-2);
+      background: var(--superficie);
+    }
+
+    ul.simple {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.96rem;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .tag-teal { background: var(--acento-claro); color: var(--acento); }
+    .tag-cao { background: var(--fila-cao-bg); color: var(--fila-cao); }
+    .tag-gato { background: var(--fila-gato-bg); color: var(--fila-gato); }
+    .tag-silvestre { background: var(--fila-silvestre-bg); color: var(--fila-silvestre); }
+    .tag-iso { background: var(--fila-isolamento-bg); color: var(--fila-isolamento); }
+    .tag-muted { background: var(--superficie-2); color: var(--muted); }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: var(--superficie-2);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    table.simple {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: var(--superficie);
+      border: 1px solid var(--borda);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    table.simple th, table.simple td {
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--superficie-2);
+      vertical-align: top;
+    }
+
+    table.simple th {
+      background: var(--superficie-2);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    table.simple tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num-big {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--acento);
+      line-height: 1.1;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--acento);
+      color: var(--acento-texto);
+      font-weight: 800;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .arch-box {
+      background: var(--superficie);
+      border: 1px solid var(--borda);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .arch-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Rodapé de navegação */
+    .controls {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      background: rgba(255, 253, 248, 0.95);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--borda);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      z-index: 50;
+      font-size: 0.86rem;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--borda);
+      background: var(--superficie);
+      color: var(--tinta);
+      font: inherit;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--superficie-2);
+    }
+
+    .btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--acento);
+      color: var(--acento-texto);
+      border-color: var(--acento);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #0b5744;
+    }
+
+    .counter {
+      min-width: 60px;
+      text-align: center;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background: var(--papel);
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      max-width: 980px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .overview-btn {
+      text-align: left;
+      background: var(--superficie);
+      border: 1px solid var(--borda);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .overview-btn:hover { border-color: var(--acento); }
+    .overview-btn.current { border: 2px solid var(--acento); background: var(--acento-claro); }
+
+    .lightbox-box {
+      max-width: 94vw;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lightbox-box img {
+      max-width: 92vw;
+      max-height: 82vh;
+      border-radius: 10px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+      background: #fff;
+    }
+
+    .lightbox-caption {
+      color: #f5f5f4;
+      font-size: 0.92rem;
+      text-align: center;
+    }
+
+    @media (max-width: 920px) {
+      .slide {
+        padding: 20px 18px 68px;
+        justify-content: flex-start;
+      }
+      .split, .split-phone, .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .hide-sm { display: none; }
+    }
+
+    @media print {
+      @page { size: landscape; margin: 8mm; }
+      html, body {
+        overflow: visible;
+        height: auto;
+        background: var(--papel);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .progress-track, .controls, .modal { display: none !important; }
+      .deck { position: static; width: auto; height: auto; }
+      .slide {
+        position: static;
+        opacity: 1 !important;
+        transform: none !important;
+        pointer-events: auto;
+        page-break-after: always;
+        break-after: page;
+        min-height: 185mm;
+        padding: 10mm 8mm;
+        overflow: visible;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <main class="deck">
+
+    <!-- ==================== SLIDE 1: CAPA ==================== -->
+    <section class="slide active" data-title="Capa">
+      <div class="slide-inner">
+        <div class="split">
+          <div class="stack">
+            <span class="eyebrow">Projeto Integrador | 6º Período | UNASP-EC 2026/2</span>
+            <h1>Fila Virtual</h1>
+            <p class="lead">
+              Sistema de fila e chamada para clínicas veterinárias. O tutor acompanha a espera pelo celular e volta na hora certa, com os animais separados por espécie e risco.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <span class="tag tag-teal">Engenharia de Computação</span>
+              <span class="tag tag-muted">Prof. Eduardo Mendes Oliveira</span>
+            </div>
+            <div class="card-soft muted">
+              Web: <code>fila-virtual-lemon.vercel.app</code><br />
+              API: <code>fila-virtual-api-hfio.onrender.com</code>
+            </div>
+          </div>
+
+          <figure class="evidence">
+            <div class="evidence-bar">
+              <span class="evidence-dots"><span></span><span></span><span></span></span>
+              <span>#/recepcao (sistema em execução)</span>
+            </div>
+            <img src="evidencias/recepcao.png" alt="Tela da recepção do Fila Virtual com as quatro filas lado a lado" />
+            <figcaption>Evidência: painel principal com filas separadas e controle da sala de isolamento.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: PROBLEMA E IDEIA ==================== -->
+    <section class="slide" data-title="O problema e a ideia">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <span class="eyebrow">Contexto do projeto</span>
+          <h2>O que acontece hoje na recepção e o que muda</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="card top-iso">
+            <h3>Na recepção hoje</h3>
+            <ul class="simple">
+              <li>Tutores esperam no mesmo espaço com o animal no colo ou na caixa, sem saber quanto falta.</li>
+              <li>Cães, gatos e animais silvestres ficam juntos e se estressam.</li>
+              <li>Animais reativos, no cio ou com suspeita de contágio dividem a sala com os outros.</li>
+            </ul>
+          </div>
+
+          <div class="card top-teal">
+            <h3>Com o Fila Virtual</h3>
+            <ul class="simple">
+              <li>A recepção registra a chegada em menos de 1 minuto e entrega um link ou QR Code.</li>
+              <li>O tutor acompanha tudo no navegador do celular, sem instalar aplicativo.</li>
+              <li>Cada animal entra na fila certa e o tutor recebe aviso na hora de voltar.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card-accent">
+          O sistema nunca decide gravidade clínica (isso cabe ao veterinário), nunca grava coordenadas GPS no banco (LGPD) e continua funcionando se o tutor recusar a localização ou se o hardware estiver offline.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: EQUIPE ==================== -->
+    <section class="slide" data-title="Equipe e divisão">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <span class="eyebrow">Organização (ADR-000)</span>
+          <h2>3 frentes e 4 squads</h2>
+          <p class="lead">Dividimos a equipe por área técnica para manter 3 contratos entre frentes e dar dono claro para cada funcionalidade.</p>
+        </div>
+
+        <div class="grid-4">
+          <div class="card top-teal">
+            <span class="tag tag-teal">Frente Domínio</span>
+            <h3>Squad 1: Fila (F3)</h3>
+            <p><strong>Luís Gabriel</strong></p>
+            <p class="muted" style="margin-top:6px;">Filas segregadas, alocador de sala, emergência e rotas da fila.</p>
+          </div>
+
+          <div class="card top-teal">
+            <span class="tag tag-teal">Frente Domínio</span>
+            <h3>Squad 2: Estimativa (F1)</h3>
+            <p><strong>Gustavo Vieira, Gabriel Ciloé, Kevilly Vitória, Guilherme Pires</strong></p>
+            <p class="muted" style="margin-top:6px;">Faixa p50 e p90, cálculo de erro médio e importação de CSV.</p>
+          </div>
+
+          <div class="card top-cao">
+            <span class="tag tag-cao">Frente Canais</span>
+            <h3>Squad 3: Tutor (F2)</h3>
+            <p><strong>Jenifer Gomes</strong></p>
+            <p class="muted" style="margin-top:6px;">Acionamento por distância, tempo fixo e telas web do sistema.</p>
+          </div>
+
+          <div class="card top-silvestre">
+            <span class="tag tag-silvestre">Frente Borda</span>
+            <h3>Squad 4: Campo e HW</h3>
+            <p><strong>Philipe Gonçalves, Bruno Avelino</strong></p>
+            <p class="muted" style="margin-top:6px;">Entrevista na clínica, coleta de campo e esquemas de hardware.</p>
+          </div>
+        </div>
+
+        <div class="card-soft muted">
+          Gustavo Vieira acumula gerência e arquitetura. Para evitar decisão concentrada em uma pessoa, qualquer mudança em contrato congelado precisa de aprovação de outra frente (Canais ou Borda) e os PRs são revisados entre squads.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: F1 ESTIMATIVA + EVIDÊNCIA ==================== -->
+    <section class="slide" data-title="F1: Estimativa de tempo">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <span class="eyebrow">Feature 1 (RF-06, RF-07, RF-10, RF-11, ADR-002)</span>
+          <h2>Estimativa em faixa p50 e p90, com medição do próprio erro</h2>
+        </div>
+
+        <div class="split">
+          <div class="stack">
+            <div class="card top-teal">
+              <h3>Como calculamos</h3>
+              <ul class="simple">
+                <li>Vacinas costumam ser rápidas e consultas variam bastante, então mostramos uma faixa de tempo.</li>
+                <li>O p50 marca quando metade dos atendimentos começa; o p90 cobre 9 em cada 10 casos.</li>
+                <li>Usamos reamostragem com 100 amostras e semente fixa (<code>20261020</code>), conferível à mão na planilha de referência.</li>
+                <li>Com menos de 8 amostras de um tipo, o sistema usa a série geral e sinaliza estimativa degradada.</li>
+              </ul>
+            </div>
+
+            <div class="card-soft">
+              <h3>Previsto contra realizado</h3>
+              <p class="muted">
+                Ao encerrar o atendimento, gravamos o horário real e calculamos o erro médio absoluto (MAE). Durações fora do normal são marcadas como suspeitas para não distorcer a série.
+              </p>
+            </div>
+          </div>
+
+          <figure class="evidence">
+            <div class="evidence-bar">
+              <span class="evidence-dots"><span></span><span></span><span></span></span>
+              <span>#/historico (clique na imagem para ampliar)</span>
+            </div>
+            <img src="evidencias/historico.png" alt="Tela de histórico do dia mostrando erro médio absoluto de 2.75 min e barras de previsto contra realizado" />
+            <figcaption>Evidência F1: erro médio absoluto no topo, tabela de encerrados e gráfico por tipo.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: F2 DISTÂNCIA + EVIDÊNCIA ==================== -->
+    <section class="slide" data-title="F2: Distância e privacidade">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <span class="eyebrow">Feature 2 (RF-08, RF-09, RNF-01, RNF-08, ADR-001)</span>
+          <h2>Chamada pela distância do tutor, sem rastreamento</h2>
+        </div>
+
+        <div class="split-phone">
+          <div class="stack">
+            <div class="card top-cao">
+              <h3>Como o aviso funciona</h3>
+              <ul class="simple">
+                <li>O navegador pede a posição em no máximo 3 momentos: entrada na fila, acionamento e confirmação de retorno.</li>
+                <li>A API converte a coordenada em faixa (até 1 km, 1 a 3 km, 3 a 10 km ou acima de 10 km) e descarta latitude e longitude na hora.</li>
+                <li>O aviso dispara quando <code>p50 &lt;= tempo de deslocamento + 5 min</code>. Sem confirmação em 3 minutos, a recepção recebe um alerta.</li>
+              </ul>
+            </div>
+
+            <div class="card-accent">
+              <h3>Quem recusa o GPS continua atendido (RF-09)</h3>
+              <p style="margin-top:4px;">
+                Se o tutor clicar em Recusar ou não responder em 15 segundos, o aviso muda automaticamente para tempo fixo, 20 minutos antes.
+              </p>
+            </div>
+
+            <div class="card-soft muted">
+              Nenhuma tabela guarda coordenadas. A faixa de distância é apagada em até 24 horas, o consentimento fica salvo com data e versão do texto e o link usa token aleatório de 128 bits.
+            </div>
+          </div>
+
+          <figure class="evidence evidence-phone">
+            <div class="evidence-bar">Celular do tutor (#/tutor/:token)</div>
+            <img src="evidencias/tutor.png" alt="Tela mobile do tutor mostrando 1º lugar, espera entre 35 e 40 minutos e botões Permitir localização e Recusar" />
+            <figcaption>Evidência F2: posição, faixa de espera e pedido de consentimento.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: F3 FILAS + EVIDÊNCIA ==================== -->
+    <section class="slide" data-title="F3: Filas segregadas">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <span class="eyebrow">Feature 3 (RF-02 a RF-05, ADR-003)</span>
+          <h2>Filas separadas com controle da sala de isolamento</h2>
+        </div>
+
+        <div class="split">
+          <div class="stack">
+            <div class="card top-iso">
+              <h3>Dois eixos de separação</h3>
+              <ul class="simple">
+                <li>Espécie: cães, gatos e silvestres ou exóticos.</li>
+                <li>Risco e comportamento: comum, cio, reativo e isolamento.</li>
+                <li>Casos de isolamento ficam na própria coluna e não aparecem misturados na fila comum.</li>
+              </ul>
+            </div>
+
+            <div class="card top-teal">
+              <h3>Como o alocador escolhe quem chamar</h3>
+              <ul class="simple">
+                <li>Emergência passa na frente de todas as filas (marcada pela equipe, nunca pelo tutor).</li>
+                <li>Casos equivalentes seguem ordem de chegada (FIFO).</li>
+                <li>Com a sala de isolamento ocupada, o próximo caso isolado aguarda a sala e o veterinário atende o próximo caso comum.</li>
+                <li>Animais de porte grande e cirurgias entram por agendamento, fora da fila walk-in.</li>
+              </ul>
+            </div>
+          </div>
+
+          <figure class="evidence">
+            <div class="evidence-bar">
+              <span class="evidence-dots"><span></span><span></span><span></span></span>
+              <span>#/recepcao (evidência de F3 em operação)</span>
+            </div>
+            <img src="evidencias/recepcao.png" alt="Painel de filas com Isolamento ocupada no topo, A007 em emergência, A009 reativo e A012 na coluna Isolamento" />
+            <figcaption>Evidência F3: 4 colunas separadas, isolamento ocupado no topo, etiqueta de emergência e subfila de animal reativo.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: VETERINÁRIO E PAINEL TV ==================== -->
+    <section class="slide" data-title="Veterinário e Painel TV">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <span class="eyebrow">Frente Canais (RF-15, RF-18, RNF-02)</span>
+          <h2>Tela do veterinário e Painel TV em tempo real</h2>
+          <p class="lead">Mudanças na fila aparecem nas telas abertas em até 5 segundos via Server-Sent Events (SSE), com polling de reserva.</p>
+        </div>
+
+        <div class="grid-2">
+          <figure class="evidence">
+            <div class="evidence-bar">
+              <span class="evidence-dots"><span></span><span></span><span></span></span>
+              <span>#/veterinario</span>
+            </div>
+            <img src="evidencias/veterinario.png" alt="Tela do veterinário com próximo elegível A007 em emergência e botões de chamar próximo e encerrar" />
+            <figcaption>Veterinário: mostra o próximo elegível, permite marcar ou remover emergência, chamar próximo e encerrar atendimento.</figcaption>
+          </figure>
+
+          <figure class="evidence">
+            <div class="evidence-bar">
+              <span class="evidence-dots"><span></span><span></span><span></span></span>
+              <span>#/painel</span>
+            </div>
+            <img src="evidencias/painel-tv.png" alt="Tela do Painel TV limpa para sala de espera com atendimentos em andamento e filas" />
+            <figcaption>Painel TV: feito para monitor na recepção, sem menus laterais nem barra de rolagem.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: CADASTRO E ESCOPO ==================== -->
+    <section class="slide" data-title="Cadastro e escopo v1">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <span class="eyebrow">Apoio operacional (#/cadastro e #/meu-animal)</span>
+          <h2>Prontuário simulado local e fronteiras da v1</h2>
+        </div>
+
+        <div class="split">
+          <div class="stack">
+            <div class="card">
+              <h3>Por que existe a tela de Cadastro</h3>
+              <p class="muted" style="margin-bottom:8px;">
+                A clínica parceira usa o SimpleVet para cadastro e agenda. Como não integramos com esse ERP na v1, fizemos um prontuário simples no Postgres local para rodar o fluxo completo.
+              </p>
+              <ul class="simple">
+                <li>Cadastra tutores, animais (com peso decimal), termos de ciência e agenda de grandes animais ou cirurgias.</li>
+                <li>O tutor consulta o próprio animal em <code>#/meu-animal</code> usando telefone e PIN.</li>
+                <li>A rota principal <code>POST /atendimentos</code> continua aceitando ingresso sem nome (LGPD).</li>
+              </ul>
+            </div>
+
+            <div class="card-soft muted">
+              Ficam fora desta versão: caixa, cobrança, prontuário clínico completo, app mobile nativo e envio automático de WhatsApp.
+            </div>
+          </div>
+
+          <figure class="evidence">
+            <div class="evidence-bar">
+              <span class="evidence-dots"><span></span><span></span><span></span></span>
+              <span>#/cadastro</span>
+            </div>
+            <img src="evidencias/cadastro.png" alt="Tela de cadastro com abas Tutor, Animal, Peso, Termo e Agenda" />
+            <figcaption>Evidência: abas de Tutor, Animal, Peso, Termo e Agenda no prontuário simulado.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9: ARQUITETURA E OPENAPI ==================== -->
+    <section class="slide" data-title="Arquitetura e OpenAPI">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <span class="eyebrow">Arquitetura (RFC-001 e ADR-004)</span>
+          <h2>Monorepo em TypeScript com contrato único em Zod</h2>
+        </div>
+
+        <div class="split">
+          <div class="stack">
+            <div class="arch-box">
+              <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama simples das três frentes">
+                <rect x="6" y="18" width="164" height="174" rx="10" fill="#fef3e2" stroke="#b45309" stroke-width="2"/>
+                <text x="88" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="#b45309">BORDA</text>
+                <rect x="18" y="56" width="140" height="34" rx="6" fill="#fffdf8" stroke="#ddd5c8"/>
+                <text x="88" y="77" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c1917">Totem e Painel</text>
+                <rect x="18" y="100" width="140" height="34" rx="6" fill="#fffdf8" stroke="#ddd5c8"/>
+                <text x="88" y="121" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c1917">Série CSV</text>
+                <text x="88" y="168" text-anchor="middle" font-size="10.5" fill="#57534e">HTTP até 256 B</text>
+
+                <line x1="170" y1="104" x2="218" y2="104" stroke="#57534e" stroke-width="2" marker-end="url(#a1)"/>
+
+                <rect x="224" y="12" width="194" height="186" rx="10" fill="#e4f3ee" stroke="#0f6e56" stroke-width="2"/>
+                <text x="321" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#0f6e56">DOMÍNIO (API)</text>
+                <rect x="236" y="48" width="170" height="28" rx="6" fill="#fffdf8" stroke="#b5ddd0"/>
+                <text x="321" y="66" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c1917">Fila e Alocador (F3)</text>
+                <rect x="236" y="82" width="170" height="28" rx="6" fill="#fffdf8" stroke="#b5ddd0"/>
+                <text x="321" y="100" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c1917">Estimativa p50/p90 (F1)</text>
+                <rect x="236" y="116" width="170" height="28" rx="6" fill="#fffdf8" stroke="#b5ddd0"/>
+                <text x="321" y="134" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c1917">Acionamento (F2)</text>
+                <rect x="248" y="154" width="146" height="32" rx="6" fill="#0f6e56"/>
+                <text x="321" y="174" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fffdf8">PostgreSQL 17</text>
+
+                <line x1="418" y1="82" x2="466" y2="82" stroke="#0f6e56" stroke-width="2" marker-end="url(#a2)"/>
+                <text x="442" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#0f6e56">SSE</text>
+                <line x1="466" y1="128" x2="418" y2="128" stroke="#1d4e89" stroke-width="2" marker-end="url(#a3)"/>
+                <text x="442" y="144" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4e89">REST</text>
+
+                <rect x="472" y="18" width="162" height="174" rx="10" fill="#e8f0fa" stroke="#1d4e89" stroke-width="2"/>
+                <text x="553" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4e89">CANAIS (WEB)</text>
+                <rect x="484" y="56" width="138" height="34" rx="6" fill="#fffdf8" stroke="#ddd5c8"/>
+                <text x="553" y="77" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c1917">Recepção e Vet</text>
+                <rect x="484" y="100" width="138" height="34" rx="6" fill="#fffdf8" stroke="#ddd5c8"/>
+                <text x="553" y="121" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c1917">Celular do Tutor</text>
+                <rect x="484" y="144" width="138" height="34" rx="6" fill="#fffdf8" stroke="#ddd5c8"/>
+                <text x="553" y="165" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c1917">TV e Histórico</text>
+
+                <defs>
+                  <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#57534e"/></marker>
+                  <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0f6e56"/></marker>
+                  <marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4e89"/></marker>
+                </defs>
+              </svg>
+            </div>
+
+            <div class="card-soft">
+              <ul class="simple">
+                <li>API em Node 24, Fastify 5, Zod 4 e Drizzle ORM rodando em PostgreSQL 17.</li>
+                <li>Telas em React 19 e Vite 8, recebendo atualizações por SSE nativo.</li>
+                <li>O pacote <code>packages/contratos</code> valida a API, tipa o front e gera o OpenAPI.</li>
+                <li>Tudo publicado em planos gratuitos: Vercel (telas), Render (API) e Neon (banco).</li>
+              </ul>
+            </div>
+          </div>
+
+          <figure class="evidence">
+            <div class="evidence-bar">
+              <span class="evidence-dots"><span></span><span></span><span></span></span>
+              <span>GET /docs (OpenAPI gerado pela API)</span>
+            </div>
+            <img src="evidencias/openapi.png" alt="Documentação Swagger OpenAPI da Fila Virtual API rodando no Fastify" />
+            <figcaption>Evidência: contrato OpenAPI publicado em /docs e congelado em docs/contratos/openapi.json.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10: HARDWARE DE BORDA ==================== -->
+    <section class="slide" data-title="Hardware de borda">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <span class="eyebrow">Frente Borda (ADR-005, C5, UC-06)</span>
+          <h2>Esquema de hardware pronto para a v2</h2>
+          <p class="lead">Nesta versão entregamos diagramas de blocos, lista de peças, cálculo de fonte e contrato de rede. A montagem física fica para a v2.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card top-silvestre">
+            <span class="tag tag-silvestre">RF-18 | Painel de chamada</span>
+            <h3>ESP32-WROOM + Display OLED 128x64 (I2C)</h3>
+            <ul class="simple">
+              <li>Exibe o código chamado em até 5 segundos.</li>
+              <li>Pico de corrente de 340 mA (Wi-Fi e OLED), com fonte de tomada 5 V / 1,5 A (folga acima de 30%).</li>
+              <li>Se a rede cair, mostra <code>offline</code> em até 10 s e a fila segue normal nas telas.</li>
+            </ul>
+          </div>
+
+          <div class="card top-silvestre">
+            <span class="tag tag-silvestre">RF-19 | Totem de check-in</span>
+            <h3>ESP32-WROOM + Leitor RFID (MFRC522) + LEDs</h3>
+            <ul class="simple">
+              <li>Lê a tag ou microchip e envia check-in pendente para a recepção confirmar.</li>
+              <li>Pico de corrente de 460 mA (Wi-Fi e leitura RFID), com fonte de tomada 5 V / 2 A.</li>
+              <li>Se o Wi-Fi oscilar, guarda até 20 eventos na memória local e reenvia depois.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card-soft">
+            <div class="num-big">HTTP(S)</div>
+            <p class="muted">Fala direto com a API Fastify, sem precisar manter um broker MQTT extra.</p>
+          </div>
+          <div class="card-soft">
+            <div class="num-big">&lt;= 256 B</div>
+            <p class="muted">Evento JSON assinado pequeno, validado por fixtures no pacote de contratos.</p>
+          </div>
+          <div class="card-soft">
+            <div class="num-big">Wi-Fi 2.4</div>
+            <p class="muted">Usa a rede da própria clínica e fonte 5 V comum de tomada.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11: CAMPO ==================== -->
+    <section class="slide" data-title="Visita à clínica e campo">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <span class="eyebrow">Dado de campo (C1, docs/campo/)</span>
+          <h2>O que mudou depois da entrevista na clínica parceira</h2>
+        </div>
+
+        <table class="simple">
+          <thead>
+            <tr>
+              <th>O que ouvimos na visita (out/2026)</th>
+              <th>O que ajustamos no projeto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Separam também cão bravo, cão no cio, gato e passarinho</td>
+              <td>Ampliamos os eixos do RF-02 e do ADR-003 para incluir silvestres e comportamento.</td>
+            </tr>
+            <tr>
+              <td>Pequenos entram por ordem de chegada; grandes e cirurgias são agendados</td>
+              <td>RF-03 usa FIFO para pequenos; porte grande fica bloqueado no ingresso walk-in.</td>
+            </tr>
+            <tr>
+              <td>O SimpleVet guarda hora de chegada, mas não mede duração do atendimento</td>
+              <td>Montamos protocolo presencial de cronometragem (4 janelas, meta de 40 casos e 4 motivos).</td>
+            </tr>
+            <tr>
+              <td>A internet da clínica cai com frequência</td>
+              <td>Mantivemos polling reserva no front e monitor externo contra hibernação da API.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="grid-2">
+          <div class="card-soft">
+            <h3>Scripts prontos para a série</h3>
+            <p class="muted">
+              <code>consolidar-janelas.mjs</code> junta os CSVs das janelas e <code>validar-serie.mjs</code> confere colunas, origem dos dados e meta 40/4 sem nomes de tutores ou animais.
+            </p>
+          </div>
+          <div class="card-alert">
+            <h3>Status aberto (#65)</h3>
+            <p style="font-size:0.9rem;">
+              Não colocamos dados inventados como se fossem coleta real. As séries de teste e da entrevista ficam rotuladas separadamente da série presencial consolidada, que segue aberta na issue <code>#65</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12: QUALIDADE E BANCADA ==================== -->
+    <section class="slide" data-title="Testes e bancada cruzada">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <span class="eyebrow">Qualidade (C6, ADR-T01, respostas-b01-b41.md)</span>
+          <h2>Testes automatizados e resposta à bancada cruzada</h2>
+        </div>
+
+        <div class="grid-3">
+          <div class="card top-teal">
+            <h3>Unit e Integration</h3>
+            <ul class="simple">
+              <li>Testes unitários cobrem o alocador da sala única e os percentis contra a planilha-oráculo.</li>
+              <li>Testes de integração rodam em PostgreSQL 17 no CI e conferem 401/403 e ausência de coordenadas.</li>
+            </ul>
+          </div>
+
+          <div class="card top-cao">
+            <h3>Contract Testing (ADR-T01)</h3>
+            <ul class="simple">
+              <li>Valida as rotas usadas pelas telas contra os schemas Zod compartilhados.</li>
+              <li>Valida fixtures da Borda (até 256 bytes) e barra mudança acidental no <code>openapi.json</code>.</li>
+            </ul>
+          </div>
+
+          <div class="card top-iso">
+            <h3>Bancada da Empresa Mocha</h3>
+            <ul class="simple">
+              <li>41 itens recebidos em 27/11 (<code>B01-B41</code>).</li>
+              <li>23 acatados e ajustes extras de higiene no cadastro.</li>
+              <li>5 contestados com base no SRS e 13 fora do escopo da v0.1.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card-accent">
+          <strong>Correções já aplicadas após a bancada:</strong> CORS no SSE em tempo real (<code>B01</code>), bloqueio de porte grande no walk-in (<code>B03</code>), teto contra estimativas distorcidas (<code>B05</code>), separação da coluna de isolamento (<code>B06</code>), horário real no encerramento (<code>B08</code>) e validação de peso decimal, telefone e PIN no cadastro (<code>B15-B40</code>).
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 13: DOCUMENTAÇÃO E PROCESSO ==================== -->
+    <section class="slide" data-title="Documentação e processo">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <span class="eyebrow">Documentação e processo (C2, C3, C8)</span>
+          <h2>Onde está cada documento no repositório</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Pasta docs/</h3>
+            <table class="simple">
+              <tbody>
+                <tr>
+                  <td><strong>Requisitos</strong></td>
+                  <td><code>srs.md</code> (19 RFs, 14 RNFs), <code>backlog.md</code>, <code>casos-de-uso.md</code> (UC-01 a UC-06) e <code>stakeholders.md</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>Arquitetura</strong></td>
+                  <td><code>rfc-001-arquitetura-mvp.md</code>, wireframes SVG e 6 ADRs datados (<code>ADR-000</code> a <code>ADR-005</code>).</td>
+                </tr>
+                <tr>
+                  <td><strong>Testes e deploy</strong></td>
+                  <td><code>test-strategy.md</code>, <code>manual-bancada.md</code>, <code>ci-registro.md</code> e logs em <code>docs/test-strategy/</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>Campo e Borda</strong></td>
+                  <td><code>docs/campo/</code> (entrevista, protocolo, janelas) e <code>docs/hardware/</code> (painel e totem).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Como trabalhamos no dia a dia</h3>
+            <ul class="simple">
+              <li>Usamos GitHub Flow com a branch <code>main</code> protegida, PR obrigatório, 1 revisão, <code>CODEOWNERS</code> para contratos e squash merge.</li>
+              <li>O CI roda automaticamente <code>docs-lint</code>, <code>typecheck</code>, <code>test</code> e <code>integration</code>.</li>
+              <li>Acompanhamos as tarefas no Kanban do GitHub Project (com DoR e DoD), atas de segunda-feira e 4 métricas de fluxo (M1 a M4).</li>
+              <li>Todo apoio de IA fica declarado em <code>docs/registro-ia.md</code> no mesmo PR, mostrando o que a equipe revisou e mudou.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 14: DEMO E ENCERRAMENTO ==================== -->
+    <section class="slide" data-title="Roteiro de demonstração">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <span class="eyebrow">Demonstração ao vivo (Anexo H)</span>
+          <h2>Roteiro dos 6 casos de uso</h2>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="step-badge">1</div>
+            <h3>UC-01: Ingresso</h3>
+            <p class="muted">Recepção cadastra chegada, gera faixa p50 e p90 e entrega link com QR Code.</p>
+          </div>
+          <div class="card">
+            <div class="step-badge">2</div>
+            <h3>UC-02: Segregação</h3>
+            <p class="muted">Sala de isolamento ocupada segura o caso isolado e libera o veterinário para a fila comum.</p>
+          </div>
+          <div class="card">
+            <div class="step-badge">3</div>
+            <h3>UC-03: Emergência</h3>
+            <p class="muted">Equipe marca emergência e o caso vai para o topo; perfil de tutor recebe 403.</p>
+          </div>
+          <div class="card">
+            <div class="step-badge">4</div>
+            <h3>UC-04: Acionamento</h3>
+            <p class="muted">Aviso por faixa de distância e alternativa por tempo fixo (20 min) para quem recusa GPS.</p>
+          </div>
+          <div class="card">
+            <div class="step-badge">5</div>
+            <h3>UC-05: Encerrar</h3>
+            <p class="muted">Veterinário encerra atendimento e o Histórico compara previsto com realizado.</p>
+          </div>
+          <div class="card">
+            <div class="step-badge">6</div>
+            <h3>UC-06: Hardware (v2)</h3>
+            <p class="muted">Esquemas ESP32 (painel e totem) e contrato JSON até 256 bytes validados em teste.</p>
+          </div>
+        </div>
+
+        <div class="card-accent" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h3 style="font-size:1.2rem; color:var(--acento); margin-bottom:4px;">Obrigado! Podemos abrir para perguntas e demonstração.</h3>
+            <p class="muted">
+              Rodar local: <code>npm run up</code> |
+              Produção: <code>fila-virtual-lemon.vercel.app</code> |
+              OpenAPI: <code>/docs</code>
+            </p>
+          </div>
+          <span class="tag tag-teal" style="margin:0; font-size:0.86rem; padding:5px 12px;">Fila Virtual | UNASP-EC</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="controls" aria-label="Controles da apresentação">
+    <div class="controls-group">
+      <strong>Fila Virtual</strong>
+      <span class="muted hide-sm" id="currentTitle">Capa</span>
+    </div>
+
+    <div class="controls-group">
+      <button class="btn" id="btnPrev" type="button" title="Anterior (seta esquerda)">Anterior</button>
+      <span class="counter" id="counter">1 / 14</span>
+      <button class="btn btn-primary" id="btnNext" type="button" title="Próximo (seta direita ou Espaço)">Próximo</button>
+    </div>
+
+    <div class="controls-group">
+      <button class="btn" id="btnOverview" type="button" title="Índice (O)">Índice</button>
+      <button class="btn hide-sm" id="btnFullscreen" type="button" title="Tela cheia (F)">Tela cheia</button>
+      <button class="btn hide-sm" id="btnPrint" type="button" title="Imprimir ou salvar PDF">PDF</button>
+    </div>
+  </footer>
+
+  <!-- Modal Índice -->
+  <div class="modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="Índice de slides">
+    <div class="modal-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">Índice dos slides</h3>
+        <button class="btn" id="btnCloseOverview" type="button">Fechar (Esc)</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox de zoom para evidências -->
+  <div class="modal" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Ampliação da imagem">
+    <div class="lightbox-box">
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+      <button class="btn" id="btnCloseLightbox" type="button">Fechar (Esc)</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const total = slides.length;
+      let current = 0;
+
+      const progressFill = document.getElementById("progressFill");
+      const counter = document.getElementById("counter");
+      const currentTitle = document.getElementById("currentTitle");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const btnOverview = document.getElementById("btnOverview");
+      const btnCloseOverview = document.getElementById("btnCloseOverview");
+      const btnFullscreen = document.getElementById("btnFullscreen");
+      const btnPrint = document.getElementById("btnPrint");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const lightboxModal = document.getElementById("lightboxModal");
+      const lightboxImg = document.getElementById("lightboxImg");
+      const lightboxCaption = document.getElementById("lightboxCaption");
+      const btnCloseLightbox = document.getElementById("btnCloseLightbox");
+
+      function readHash() {
+        const m = window.location.hash.match(/^#slide-(\d+)$/);
+        if (!m) return 0;
+        return Math.max(0, Math.min(total - 1, parseInt(m[1], 10) - 1));
+      }
+
+      function goTo(idx, syncHash = true) {
+        const next = Math.max(0, Math.min(total - 1, idx));
+        slides[current].classList.remove("active");
+        current = next;
+        slides[current].classList.add("active");
+        slides[current].scrollTop = 0;
+
+        counter.textContent = (current + 1) + " / " + total;
+        currentTitle.textContent = slides[current].dataset.title || "";
+        progressFill.style.width = (((current + 1) / total) * 100) + "%";
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === total - 1;
+
+        if (syncHash) {
+          history.replaceState(null, "", "#slide-" + (current + 1));
+        }
+      }
+
+      function openOverview() {
+        overviewGrid.innerHTML = "";
+        slides.forEach((s, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "overview-btn" + (i === current ? " current" : "");
+          b.innerHTML =
+            '<span style="font-size:0.74rem;font-weight:700;color:var(--acento);">SLIDE ' + (i + 1) + '</span>' +
+            '<span style="font-size:0.9rem;font-weight:700;">' + (s.dataset.title || "") + '</span>';
+          b.addEventListener("click", () => {
+            goTo(i);
+            overviewModal.classList.remove("open");
+          });
+          overviewGrid.appendChild(b);
+        });
+        overviewModal.classList.add("open");
+      }
+
+      document.querySelectorAll(".evidence img").forEach((img) => {
+        img.addEventListener("click", () => {
+          lightboxImg.src = img.src;
+          lightboxImg.alt = img.alt;
+          const cap = img.closest("figure")?.querySelector("figcaption")?.textContent || img.alt;
+          lightboxCaption.textContent = cap;
+          lightboxModal.classList.add("open");
+        });
+      });
+
+      btnPrev.addEventListener("click", () => goTo(current - 1));
+      btnNext.addEventListener("click", () => goTo(current + 1));
+      btnOverview.addEventListener("click", openOverview);
+      btnCloseOverview.addEventListener("click", () => overviewModal.classList.remove("open"));
+      btnCloseLightbox.addEventListener("click", () => lightboxModal.classList.remove("open"));
+      overviewModal.addEventListener("click", (e) => {
+        if (e.target === overviewModal) overviewModal.classList.remove("open");
+      });
+      lightboxModal.addEventListener("click", (e) => {
+        if (e.target === lightboxModal) lightboxModal.classList.remove("open");
+      });
+
+      btnFullscreen.addEventListener("click", () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
+
+      btnPrint.addEventListener("click", () => window.print());
+
+      document.addEventListener("keydown", (e) => {
+        if (lightboxModal.classList.contains("open")) {
+          if (e.key === "Escape") lightboxModal.classList.remove("open");
+          return;
+        }
+        if (overviewModal.classList.contains("open")) {
+          if (e.key === "Escape" || e.key.toLowerCase() === "o") overviewModal.classList.remove("open");
+          return;
+        }
+        if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          goTo(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          goTo(total - 1);
+        } else if (e.key.toLowerCase() === "o" || e.key.toLowerCase() === "g") {
+          e.preventDefault();
+          openOverview();
+        } else if (e.key.toLowerCase() === "f") {
+          e.preventDefault();
+          btnFullscreen.click();
+        }
+      });
+
+      let touchStartX = null;
+      document.addEventListener("touchstart", (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      document.addEventListener("touchend", (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 50) goTo(current + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      window.addEventListener("hashchange", () => goTo(readHash(), false));
+      goTo(readHash(), false);
+    })();
+  </script>
+</body>
+</html>
