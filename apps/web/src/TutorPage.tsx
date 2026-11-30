@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { useFilaStream } from "./useFilaStream";
 
@@ -21,18 +21,24 @@ export function TutorPage({ token }: { token: string }) {
   const [estado, setEstado] = useState<TutorEstado | null>(null);
   const [erro, setErro] = useState("");
   const [busy, setBusy] = useState(false);
+  const avisoEnviadoRef = useRef(false);
 
   const carregar = useCallback(async () => {
     try {
       const data = await api<TutorEstado>(`/tutor/${token}`);
       setEstado(data);
       setErro("");
-      if (
+      if (!data.acionado || data.confirmado) {
+        avisoEnviadoRef.current = false;
+      } else if (
         data.acionado &&
+        !data.confirmado &&
+        !avisoEnviadoRef.current &&
         "Notification" in window &&
         Notification.permission === "granted"
       ) {
         new Notification("Fila Virtual", { body: "Hora de voltar à clínica" });
+        avisoEnviadoRef.current = true;
       }
     } catch (err) {
       const status = (err as { status?: number }).status;
@@ -97,25 +103,38 @@ export function TutorPage({ token }: { token: string }) {
 
   async function recusar() {
     if (!estado) return;
-    await api(`/atendimentos/${estado.id}/localizacao`, {
-      method: "POST",
-      body: JSON.stringify({
-        momento: "entrada",
-        consentimento: { concedido: false },
-        recusou: true,
-      }),
-    });
-    await carregar();
+    setBusy(true);
+    setErro("");
+    try {
+      await api(`/atendimentos/${estado.id}/localizacao`, {
+        method: "POST",
+        body: JSON.stringify({
+          momento: "entrada",
+          consentimento: { concedido: false },
+          recusou: true,
+        }),
+      });
+      await carregar();
+    } catch (err) {
+      setErro((err as Error).message || "Não foi possível registrar a recusa");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function aCaminho() {
     if (!estado) return;
     setBusy(true);
+    setErro("");
     try {
       await api(`/atendimentos/${estado.id}/confirmar-deslocamento`, {
         method: "POST",
       });
       await carregar();
+    } catch (err) {
+      setErro(
+        (err as Error).message || "Não foi possível confirmar deslocamento",
+      );
     } finally {
       setBusy(false);
     }

@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { api } from "./api";
 import { rotuloEspecie, rotuloRisco, rotuloTipo } from "./rotulos";
 import { useFilaStream, type EmAtendimentoItem } from "./useFilaStream";
+import { dataHoraCurta } from "./formato";
 
 function tituloCaso(item: {
   codigo: string;
@@ -15,26 +16,23 @@ function tituloCaso(item: {
   return item.codigo;
 }
 
+type Flash = { texto: string; tipo: "ok" | "erro" };
+
 export function VeterinarioPage() {
   const { snapshot, atualizando, recarregar } = useFilaStream();
-  const [msg, setMsg] = useState("");
-  const [inicioPorId, setInicioPorId] = useState<Record<string, number>>({});
-  const [, setTick] = useState(0);
+  const [flash, setFlash] = useState<Flash | null>(null);
 
   const proximo = snapshot?.cabecas[0];
   const emCaes = snapshot?.em_atendimento?.caes ?? [];
   const emOutros = snapshot?.em_atendimento?.outros ?? [];
   const capacidades = snapshot?.capacidades ?? { caes: 1, outros: 1 };
-  const emCursoTodos = [...emCaes, ...emOutros];
 
-  useEffect(() => {
-    if (emCursoTodos.length === 0) return;
-    const id = window.setInterval(() => setTick((n) => n + 1), 15_000);
-    return () => window.clearInterval(id);
-  }, [emCursoTodos.length]);
+  const lotadoGeral =
+    emCaes.length >= capacidades.caes &&
+    emOutros.length >= capacidades.outros;
 
   async function chamar(lane?: "caes" | "outros") {
-    setMsg("");
+    setFlash(null);
     try {
       const body = await api<{ id: string; codigo: string }>(
         "/atendimentos/chamar-proximo",
@@ -44,15 +42,20 @@ export function VeterinarioPage() {
           body: JSON.stringify(lane ? { lane } : {}),
         },
       );
-      setInicioPorId((prev) => ({ ...prev, [body.id]: Date.now() }));
       await recarregar();
-      setMsg(`Chamado ${body.codigo}`);
+      setFlash({ texto: `Chamado ${body.codigo}`, tipo: "ok" });
     } catch (err) {
-      setMsg((err as Error).message);
+      setFlash({ texto: (err as Error).message, tipo: "erro" });
     }
   }
 
-  async function emergencia(id: string) {
+  async function emergencia(id: string, codigo: string) {
+  if (
+    !window.confirm(`Confirmar emergência para o atendimento ${codigo}?`)
+  ) {
+    return;
+  }
+    setFlash(null);
     try {
       const res = await api<{ fila: { estado: string } }>(
         `/atendimentos/${id}/emergencia`,
@@ -63,46 +66,67 @@ export function VeterinarioPage() {
         },
       );
       await recarregar();
-      setMsg(
-        res.fila.estado === "em_atendimento"
-          ? "Emergência — animal em atendimento"
-          : "Emergência classificada — espera recalculada",
-      );
+      setFlash({
+        texto:
+          res.fila.estado === "em_atendimento"
+            ? "Emergência — animal em atendimento"
+            : "Emergência classificada — espera recalculada",
+        tipo: "ok",
+      });
     } catch (err) {
-      setMsg((err as Error).message);
+      setFlash({ texto: (err as Error).message, tipo: "erro" });
     }
   }
 
-  async function tirarDaFila(id: string) {
+  async function removerEmergencia(id: string, codigo: string) {
+    if (
+      !window.confirm(`Remover emergência do atendimento ${codigo}?`)
+    ) {
+      return;
+    }
+    setFlash(null);
+    try {
+      await api(`/atendimentos/${id}/emergencia`, {
+        method: "POST",
+        perfil: "veterinario",
+        body: JSON.stringify({ emergencia: false }),
+      });
+      await recarregar();
+      setFlash({ texto: "Emergência removida", tipo: "ok" });
+    } catch (err) {
+      setFlash({ texto: (err as Error).message, tipo: "erro" });
+    }
+  }
+
+  async function tirarDaFila(id: string, codigo: string) {
+    if (!window.confirm(`Tirar ${codigo} da fila?`)) return;
+    setFlash(null);
     try {
       await api(`/atendimentos/${id}/cancelar`, {
         method: "POST",
         perfil: "veterinario",
       });
       await recarregar();
-      setMsg("Animal retirado da fila");
+      setFlash({ texto: "Animal retirado da fila", tipo: "ok" });
     } catch (err) {
-      setMsg((err as Error).message);
+      setFlash({ texto: (err as Error).message, tipo: "erro" });
     }
   }
 
-  async function encerrar(id: string) {
-    const horario_fim = new Date(Date.now() + 60_000).toISOString();
+  async function encerrar(id: string, codigo: string) {
+    if (!window.confirm(`Encerrar atendimento ${codigo}?`)) return;
+    const horario_fim = new Date().toISOString();
+    setFlash(null);
     try {
       await api(`/atendimentos/${id}/encerrar`, {
         method: "POST",
         perfil: "veterinario",
         body: JSON.stringify({ horario_fim }),
       });
-      setInicioPorId((prev) => {
-        const next = { ...prev };
-        delete next[id];
-        return next;
-      });
       await recarregar();
-      setMsg("Atendimento encerrado");
+      setFlash({ texto: "Atendimento encerrado", tipo: "ok" });
     } catch (err) {
-      setMsg((err as Error).message);
+      setFlash({ texto: (err as Error).message, tipo: "erro" });
     }
   }
 
@@ -111,12 +135,19 @@ export function VeterinarioPage() {
       <header className="page__header">
         <h2>Veterinário</h2>
         <div className="page__meta">
-          {atualizando ? <span className="aviso">Atualizando fila…</span> : null}
+          <span
+            className="aviso aviso--slot"
+            style={{ visibility: atualizando ? "visible" : "hidden" }}
+          >
+            Atualizando fila…
+          </span>
           <a href="#/recepcao">Ver painel da fila</a>
         </div>
       </header>
 
-      {msg ? <p className="flash flash--ok">{msg}</p> : null}
+      {flash ? (
+        <p className={`flash flash--${flash.tipo}`}>{flash.texto}</p>
+      ) : null}
 
       <div className="vet-grid">
         <div className="vet-painel">
@@ -145,6 +176,7 @@ export function VeterinarioPage() {
                 <button
                   type="button"
                   className="primary"
+                  disabled={lotadoGeral}
                   onClick={() => void chamar()}
                 >
                   Chamar próximo
@@ -152,6 +184,7 @@ export function VeterinarioPage() {
                 <button
                   type="button"
                   className="ghost"
+                  disabled={emCaes.length >= capacidades.caes}
                   onClick={() => void chamar("caes")}
                 >
                   Chamar cães
@@ -159,23 +192,36 @@ export function VeterinarioPage() {
                 <button
                   type="button"
                   className="ghost"
+                  disabled={emOutros.length >= capacidades.outros}
                   onClick={() => void chamar("outros")}
                 >
                   Chamar outros
                 </button>
-                {!proximo.emergencia ? (
+                {proximo.emergencia ? (
+                  <button
+                    type="button"
+                    className="ghost"
+                    onClick={() =>
+                      void removerEmergencia(proximo.id, proximo.codigo)
+                    }
+                  >
+                    Remover emergência
+                  </button>
+                ) : (
                   <button
                     type="button"
                     className="danger"
-                    onClick={() => void emergencia(proximo.id)}
+                    onClick={() =>
+                      void emergencia(proximo.id, proximo.codigo)
+                    }
                   >
                     Classificar emergência
                   </button>
-                ) : null}
+                )}
                 <button
                   type="button"
                   className="ghost"
-                  onClick={() => void tirarDaFila(proximo.id)}
+                  onClick={() => void tirarDaFila(proximo.id, proximo.codigo)}
                 >
                   Tirar da fila
                 </button>
@@ -190,19 +236,11 @@ export function VeterinarioPage() {
           <p className="vet-painel__titulo">
             Em atendimento · Cães ({emCaes.length}/{capacidades.caes})
           </p>
-          <ListaEmCurso
-            itens={emCaes}
-            inicioPorId={inicioPorId}
-            onEncerrar={encerrar}
-          />
+          <ListaEmCurso itens={emCaes} onEncerrar={encerrar} />
           <p className="vet-painel__titulo" style={{ marginTop: "1rem" }}>
             Em atendimento · Outros ({emOutros.length}/{capacidades.outros})
           </p>
-          <ListaEmCurso
-            itens={emOutros}
-            inicioPorId={inicioPorId}
-            onEncerrar={encerrar}
-          />
+          <ListaEmCurso itens={emOutros} onEncerrar={encerrar} />
         </div>
       </div>
     </section>
@@ -211,48 +249,37 @@ export function VeterinarioPage() {
 
 function ListaEmCurso({
   itens,
-  inicioPorId,
   onEncerrar,
 }: {
   itens: EmAtendimentoItem[];
-  inicioPorId: Record<string, number>;
-  onEncerrar: (id: string) => void;
+  onEncerrar: (id: string, codigo: string) => void;
 }) {
   if (itens.length === 0) {
     return <p className="muted">Nenhum</p>;
   }
   return (
     <ul className="em-curso__lista">
-      {itens.map((emCurso) => {
-        const inicio = inicioPorId[emCurso.id];
-        const duracaoMin =
-          inicio != null
-            ? Math.max(0, Math.floor((Date.now() - inicio) / 60_000))
-            : null;
-        return (
-          <li key={emCurso.id}>
-            <p className="vet-painel__codigo">{tituloCaso(emCurso)}</p>
-            <p className="vet-painel__meta">
-              {emCurso.codigo}
-              {emCurso.tipo ? ` · ${rotuloTipo(emCurso.tipo)}` : ""}
-              {duracaoMin !== null
-                ? ` · ${duracaoMin} min`
-                : emCurso.inicio_real
-                  ? ` · desde ${new Date(emCurso.inicio_real).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`
-                  : ""}
-            </p>
-            <div className="vet-painel__acoes">
-              <button
-                type="button"
-                className="primary"
-                onClick={() => void onEncerrar(emCurso.id)}
-              >
-                Encerrar
-              </button>
-            </div>
-          </li>
-        );
-      })}
+      {itens.map((emCurso) => (
+        <li key={emCurso.id}>
+          <p className="vet-painel__codigo">{tituloCaso(emCurso)}</p>
+          <p className="vet-painel__meta">
+            {emCurso.codigo}
+            {emCurso.tipo ? ` · ${rotuloTipo(emCurso.tipo)}` : ""}
+            {emCurso.inicio_real
+              ? ` · desde ${dataHoraCurta(emCurso.inicio_real)}`
+              : ""}
+          </p>
+          <div className="vet-painel__acoes">
+            <button
+              type="button"
+              className="primary"
+              onClick={() => void onEncerrar(emCurso.id, emCurso.codigo)}
+            >
+              Encerrar
+            </button>
+          </div>
+        </li>
+      ))}
     </ul>
   );
 }

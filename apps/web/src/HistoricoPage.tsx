@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { urlApi } from "./apiBase";
+import { diaLocalHoje } from "./formato";
 import { TIPOS_ATENDIMENTO, rotuloTipo } from "./rotulos";
 
 type HistoricoItem = {
@@ -34,8 +35,7 @@ type HistoricoDia = {
 };
 
 export function HistoricoPage() {
-  const hoje = new Date().toISOString().slice(0, 10);
-  const [dia, setDia] = useState(hoje);
+  const [dia, setDia] = useState(() => diaLocalHoje());
   const [tipo, setTipo] = useState("");
   const [dados, setDados] = useState<HistoricoDia | null>(null);
   const [erro, setErro] = useState<string | null>(null);
