@@ -126,17 +126,11 @@ export async function buildApp() {
       },
     },
     async (request, reply) => {
-      const body = await historicoDoDia(request.query);
-      if ("codigo" in body && body.codigo === 422) {
-        return reply.status(422).send([
-          {
-            codigo: 422 as const,
-            campo: body.campo,
-            mensagem: body.mensagem,
-          },
-        ]);
+      const resultado = await historicoDoDia(request.query);
+      if (!resultado.ok) {
+        return reply.status(422).send([resultado.erro]);
       }
-      return body;
+      return resultado.dados;
     },
   );
 
