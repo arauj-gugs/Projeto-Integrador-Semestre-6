@@ -10,14 +10,14 @@ Registro técnico: [bancada/ambiente-registro.md](bancada/ambiente-registro.md).
 
 | Serviço | URL (atualizar após deploy) |
 |---|---|
-| API (Render) | `https://fila-virtual-api.onrender.com` _(nome do blueprint; confirmar após deploy)_ |
-| Health check | `GET …/health` → `{"status":"ok"}` |
+| API (Render) | `https://fila-virtual-api.onrender.com` |
+| Health check | Rota `GET …/health`; verificação automatizada em 01/12/2026 recebeu desafio anti-bot Cloudflare (HTTP 403), sem confirmar a resposta da aplicação |
 | SSE fila | `GET …/fila/stream` |
-| Telas — recepção | `https://<pendente>.vercel.app/#/recepcao` |
-| Telas — veterinário | `https://<pendente>.vercel.app/#/veterinario` |
-| Telas — tutor | `https://<pendente>.vercel.app/#/tutor/<token>` |
+| Telas — recepção | `https://fila-virtual.vercel.app/#/recepcao` |
+| Telas — veterinário | `https://fila-virtual.vercel.app/#/veterinario` |
+| Telas — tutor | `https://fila-virtual.vercel.app/#/tutor/<token>` |
 
-Enquanto as telas não estiverem no ar, use a API com `curl` ou Postman conforme [exemplos-headers.md](bancada/exemplos-headers.md).
+As telas estão publicadas. A verificação automatizada da API recebeu um desafio anti-bot Cloudflare (HTTP 403), o que não confirma que a aplicação esteja fora do ar. Antes da bancada, confirme `GET /health` em um navegador ou pela equipe que administra a hospedagem. Depois, use `curl` ou Postman conforme [exemplos-headers.md](bancada/exemplos-headers.md).
 
 ---
 
