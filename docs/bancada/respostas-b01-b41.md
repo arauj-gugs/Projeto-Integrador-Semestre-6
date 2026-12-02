@@ -1,6 +1,6 @@
 # Respostas à bancada cruzada — itens B01–B41
 
-**Origem do relatório:** Empresa Mocha, 27/11/2026 — [Google Doc](https://docs.google.com/document/d/1zSd69M6S7xiH1fv/SsYiXU7tcs6AP3SNvAhZdi9BMvw/edit)  
+**Origem do relatório:** Empresa Mocha, 27/11/2026 — [Google Doc](https://docs.google.com/document/d/1zSd69M6S7xiH1fv_SsYiXU7tcs6AP3SNvAhZdi9BMvw/edit?usp=sharing)  
 **Sistema avaliado:** `fila-virtual-lemon.vercel.app`  
 **Critérios:** [SRS](../requirements/srs.md), [backlog v0.1](../requirements/backlog.md), [casos de uso](../requirements/casos-de-uso.md), [manual de bancada](../manual-bancada.md)
 
