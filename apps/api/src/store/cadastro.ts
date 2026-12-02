@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { normalizarTelefoneBr } from "../validacao/telefone.js";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "../db/client.js";
 import {
@@ -32,8 +33,8 @@ export async function criarTutor(input: TutorInput) {
   const rows = await db
     .insert(tutores)
     .values({
-      nome: input.nome,
-      telefone: input.telefone.trim(),
+      nome: input.nome.trim(),
+      telefone: normalizarTelefoneBr(input.telefone),
       pinAcesso,
     })
     .returning();
@@ -58,7 +59,7 @@ export async function obterTutorPorCredencial(telefone: string, pin: string) {
     .from(tutores)
     .where(
       and(
-        eq(tutores.telefone, telefone.trim()),
+        eq(tutores.telefone, normalizarTelefoneBr(telefone)),
         eq(tutores.pinAcesso, pin.trim()),
       ),
     )
@@ -78,13 +79,13 @@ export async function criarAnimal(input: AnimalInput) {
     .insert(animais)
     .values({
       tutorId: input.tutor_id,
-      nome: input.nome,
+      nome: input.nome.trim(),
       especieFila: input.especie_fila,
-      especieDetalhe: input.especie_detalhe ?? null,
+      especieDetalhe: input.especie_detalhe?.trim() || null,
       porte: input.porte,
       sexo: input.sexo ?? null,
       castrado: input.castrado ?? null,
-      raca: input.raca ?? null,
+      raca: input.raca?.trim() || null,
       nascidoEm: input.nascido_em ? new Date(input.nascido_em) : null,
     })
     .returning();
