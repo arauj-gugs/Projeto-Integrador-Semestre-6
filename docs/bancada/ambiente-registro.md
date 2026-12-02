@@ -4,14 +4,14 @@
 |---|---|
 | Issue | [#67](https://github.com/arauj-gugs/Projeto-Integrador-Semestre-6/issues/67) |
 | Marco | S6 — Três features (09/11) · congelamento S7 (16/11) |
-| Status | `validacao_parcial` — telas públicas; conferência automatizada da API bloqueada por desafio Cloudflare |
+| Status | `pendente_publicacao` |
 | Manual | [manual-bancada.md](../manual-bancada.md) |
 | Dados de teste | [dados-teste.md](dados-teste.md) |
 | Deploy | [deploy.md](deploy.md) · [render.yaml](../../render.yaml) |
 | Monitor RNF-10 | [monitor-rnf10.md](monitor-rnf10.md) |
-| Última atualização | 2026-12-01 |
+| Última atualização | 2026-11-25 |
 
-A empresa concorrente testa a partir de **16/11** ([stakeholders](../requirements/stakeholders.md)). A página web está acessível. A conferência automatizada da API recebeu um desafio anti-bot da Cloudflare (HTTP 403), então o estado real da aplicação ainda precisa ser confirmado em um navegador ou pela equipe que administra a hospedagem. A **#67 permanece aberta** até a API e o roteiro de teste estarem validados.
+A empresa concorrente testa a partir de **16/11** ([stakeholders](../requirements/stakeholders.md)). Até existir URL pública estável, a **#67 permanece aberta**.
 
 ---
 
@@ -19,10 +19,10 @@ A empresa concorrente testa a partir de **16/11** ([stakeholders](../requirement
 
 | Critério | Estado | Evidência |
 |---|---|---|
-| Ambiente publicado | Validação parcial | Vercel responde HTTP 200 na raiz; conferência automatizada de `/health` recebeu desafio Cloudflare (HTTP 403), sem confirmar a resposta da aplicação (2026-12-01) |
+| Ambiente publicado | Parcial | Render: `https://fila-virtual-api-hfio.onrender.com` · Vercel: `https://fila-virtual-lemon.vercel.app` |
 | Dados de teste | Parcial | [`scripts/seed-bancada.mjs`](../../scripts/seed-bancada.mjs) + [dados-teste.md](dados-teste.md) |
 | Usuários recepção e veterinário | Parcial | Header `x-perfil` documentado no [manual](../manual-bancada.md) |
-| Instruções no manual | Parcial | [manual-bancada.md](../manual-bancada.md) (URLs das telas preenchidas; API ainda não validada) |
+| Instruções no manual | Parcial | [manual-bancada.md](../manual-bancada.md) (URLs finais após deploy) |
 
 ---
 
@@ -30,10 +30,10 @@ A empresa concorrente testa a partir de **16/11** ([stakeholders](../requirement
 
 | Serviço | URL | Health |
 |---|---|---|
-| API (Render) | `https://fila-virtual-api.onrender.com` | Conferência automatizada de `GET /health` recebeu desafio Cloudflare (HTTP 403; 2026-12-01); testar em navegador/equipe de hospedagem |
-| Telas (Vercel) — recepção | `https://fila-virtual.vercel.app/#/recepcao` | HTTP 200 na raiz do site |
-| Telas (Vercel) — veterinário | `https://fila-virtual.vercel.app/#/veterinario` | HTTP 200 na raiz do site |
-| Telas (Vercel) — tutor | `https://fila-virtual.vercel.app/#/tutor/<token>` | Requer token válido |
+| API (Render) | `https://fila-virtual-api-hfio.onrender.com` | `GET /health`; validar `GET /fila/estado` |
+| Telas (Vercel) — recepção | `https://fila-virtual-lemon.vercel.app/#/recepcao` | — |
+| Telas (Vercel) — veterinário | `https://fila-virtual-lemon.vercel.app/#/veterinario` | — |
+| Telas (Vercel) — tutor | `https://fila-virtual-lemon.vercel.app/#/tutor/<token>` | — |
 | OpenAPI | _(pendente — /docs quando habilitado)_ | — |
 
 ---

@@ -5,7 +5,12 @@ import {
   incorporarDuracao,
   minutosEntre,
 } from "../estimativa/erro.js";
-import { estimarParaIngresso, type CasoNaFila } from "../estimativa/faixa.js";
+import {
+  estimarParaIngresso,
+  minutosDecorridosParaEstimativa,
+  type CasoNaFila,
+} from "../estimativa/faixa.js";
+import { diaLocalHoje, validarDiaCalendario } from "../http/dia-local.js";
 import { importarSerieCsv } from "../estimativa/importar-serie.js";
 import {
   adicionarAmostra,
@@ -227,9 +232,13 @@ export async function recalcularFila(agora = new Date()) {
         return {
           tipo: tipoEfetivo(a),
           estado: "em_atendimento" as const,
-          minutos_decorridos: Math.max(
-            0,
-            Math.round((agora.getTime() - a.inicio_real.getTime()) / 60_000),
+          minutos_decorridos: minutosDecorridosParaEstimativa(
+            tipoEfetivo(a),
+            Math.max(
+              0,
+              Math.round((agora.getTime() - a.inicio_real.getTime()) / 60_000),
+            ),
+            serie,
           ),
         };
       }
@@ -255,14 +264,37 @@ export async function recalcularFila(agora = new Date()) {
   return resultado;
 }
 
+export type HistoricoInvalido = { codigo: 422; campo: "dia"; mensagem: string };
+
+export type HistoricoDoDia = Awaited<ReturnType<typeof historicoDoDiaCorpo>>;
+
+export type ResultadoHistorico =
+  | { ok: true; dados: HistoricoDoDia }
+  | { ok: false; erro: HistoricoInvalido };
+
 export async function historicoDoDia(filtro?: {
   dia?: string;
   tipo?: TipoAtendimento;
-}) {
-  const dia = filtro?.dia ?? new Date().toISOString().slice(0, 10);
+}): Promise<ResultadoHistorico> {
+  let dia = filtro?.dia?.trim();
+  if (!dia) {
+    dia = diaLocalHoje();
+  } else if (!validarDiaCalendario(dia)) {
+    return {
+      ok: false,
+      erro: { codigo: 422, campo: "dia", mensagem: "data invalida" },
+    };
+  }
+  return { ok: true, dados: await historicoDoDiaCorpo(dia, filtro?.tipo) };
+}
+
+async function historicoDoDiaCorpo(
+  dia: string,
+  tipo?: TipoAtendimento,
+) {
   const encerrados = (await listarEncerrados({
     dia,
-    tipo: filtro?.tipo,
+    tipo,
   })).sort(
     (a, b) => (a.fim_real?.getTime() ?? 0) - (b.fim_real?.getTime() ?? 0),
   );

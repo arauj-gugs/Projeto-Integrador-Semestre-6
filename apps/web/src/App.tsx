@@ -54,10 +54,19 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  if (rota.nome === "tutor" && rota.token) {
+  if (rota.nome === "tutor") {
     return (
       <div className="publico">
-        <TutorPage token={rota.token} />
+        {rota.token ? (
+          <TutorPage token={rota.token} />
+        ) : (
+          <section className="tutor">
+            <p className="tutor__marca">Fila Virtual</p>
+            <p>
+              Link inválido ou incompleto. Peça o link completo na recepção.
+            </p>
+          </section>
+        )}
       </div>
     );
   }

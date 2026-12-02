@@ -21,6 +21,12 @@ import {
   type EmAtendimentoItem,
   type ItemFilaSnapshot,
 } from "./useFilaStream";
+import { QrCodeLocal } from "./QrCodeLocal";
+import {
+  dataHoraCurta,
+  faixaEspera,
+  rotuloSubfila,
+} from "./formato";
 
 type IngressoResp = {
   id: string;
@@ -53,19 +59,6 @@ type Agendamento = {
 
 type Lane = "caes" | "outros";
 type VarianteColuna = "cao" | "gato" | "silvestre" | "isolamento";
-
-function horaCurta(iso: string | null): string {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleTimeString("pt-BR", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-function faixaEspera(p50: number | null, p90: number | null): string {
-  if (p50 === null || p90 === null) return "Estimativa indisponível";
-  return `Entre ${p50} e ${p90} min`;
-}
 
 function tituloCaso(item: {
   codigo: string;
@@ -100,6 +93,7 @@ export function RecepcaoPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [linkCopiado, setLinkCopiado] = useState(false);
   const [colunaAdd, setColunaAdd] = useState<VarianteColuna | null>(null);
+  const [erroDialog, setErroDialog] = useState("");
 
   const [animais, setAnimais] = useState<Animal[]>([]);
   const [tutores, setTutores] = useState<Tutor[]>([]);
@@ -110,20 +104,56 @@ export function RecepcaoPage() {
 
   const carregarCadastro = useCallback(async () => {
     const perfil = { perfil: "recepcao" as const };
-    const [a, t, g] = await Promise.all([
-      api<Animal[]>("/animais", perfil),
-      api<Tutor[]>("/tutores", perfil),
-      api<Agendamento[]>("/agendamentos", perfil),
-    ]);
-    setAnimais(a);
-    setTutores(t);
-    setAgendamentos(g);
+    const rotas = [
+      { path: "/animais", rotulo: "animais" },
+      { path: "/tutores", rotulo: "tutores" },
+      { path: "/agendamentos", rotulo: "agenda" },
+    ] as const;
+    const results = await Promise.allSettled(
+      rotas.map((r) =>
+        r.path === "/animais"
+          ? api<Animal[]>(r.path, perfil)
+          : r.path === "/tutores"
+            ? api<Tutor[]>(r.path, perfil)
+            : api<Agendamento[]>(r.path, perfil),
+      ),
+    );
+    const falhas = results
+      .map((r, i) => {
+        const rota = rotas[i]!;
+        return { r, path: rota.path, rotulo: rota.rotulo };
+      })
+      .filter(
+        (
+          x,
+        ): x is {
+          r: PromiseRejectedResult;
+          path: (typeof rotas)[number]["path"];
+          rotulo: (typeof rotas)[number]["rotulo"];
+        } => x.r.status === "rejected",
+      );
+    if (falhas.length > 0) {
+      const detalhe = falhas
+        .map(({ path, r }) => {
+          const status = (r.reason as { status?: number }).status;
+          return status ? `${path} (HTTP ${status})` : path;
+        })
+        .join(", ");
+      throw new Error(detalhe);
+    }
+    setAnimais((results[0] as PromiseFulfilledResult<Animal[]>).value);
+    setTutores((results[1] as PromiseFulfilledResult<Tutor[]>).value);
+    setAgendamentos(
+      (results[2] as PromiseFulfilledResult<Agendamento[]>).value,
+    );
   }, []);
 
   useEffect(() => {
-    void carregarCadastro().catch(() =>
-      setErroCarga("Não foi possível carregar animais/agenda"),
-    );
+    void carregarCadastro().catch((err) => {
+      const detalhe =
+        err instanceof Error && err.message ? `: ${err.message}` : "";
+      setErroCarga(`Não foi possível carregar animais/agenda${detalhe}`);
+    });
   }, [carregarCadastro]);
 
   const animaisWalkIn = useMemo(
@@ -142,10 +172,15 @@ export function RecepcaoPage() {
   const colunas = useMemo(() => {
     const filas = snapshot?.filas ?? {};
     return {
-      caes: Object.entries(filas).filter(([k]) => k.startsWith("cao:")),
-      gatos: Object.entries(filas).filter(([k]) => k.startsWith("gato:")),
-      silvestres: Object.entries(filas).filter(([k]) =>
-        k.startsWith("silvestre:"),
+      caes: Object.entries(filas).filter(
+        ([k]) => k.startsWith("cao:") && !k.endsWith(":isolamento"),
+      ),
+      gatos: Object.entries(filas).filter(
+        ([k]) => k.startsWith("gato:") && !k.endsWith(":isolamento"),
+      ),
+      silvestres: Object.entries(filas).filter(
+        ([k]) =>
+          k.startsWith("silvestre:") && !k.endsWith(":isolamento"),
       ),
       isolamento: Object.entries(filas).filter(([k]) =>
         k.endsWith(":isolamento"),
@@ -271,30 +306,6 @@ export function RecepcaoPage() {
     setMsg("Marcado sem link");
   }
 
-  async function marcarEmergencia(id: string) {
-    setBusyId(id);
-    setMsg("");
-    try {
-      const res = await api<{
-        fila: { estado: string };
-      }>(`/atendimentos/${id}/emergencia`, {
-        method: "POST",
-        perfil: "recepcao",
-        body: JSON.stringify({ emergencia: true }),
-      });
-      await recarregar();
-      setMsg(
-        res.fila.estado === "em_atendimento"
-          ? "Emergência — animal em atendimento"
-          : "Emergência marcada — priorizado na fila (sem vaga agora)",
-      );
-    } catch (err) {
-      setMsg((err as Error).message);
-    } finally {
-      setBusyId(null);
-    }
-  }
-
   async function tirarDaFila(id: string) {
     setBusyId(id);
     setMsg("");
@@ -354,11 +365,15 @@ export function RecepcaoPage() {
     tipoSel: string;
     porteSel: string;
     marcadoresSel: string[];
-    emergencia: boolean;
+    especieWalkin?: string;
   }) {
     setErros({});
+    setErroDialog("");
     setMsg("");
-    const especieCol = especieDaColuna(opts.variante);
+    const especieCol =
+      opts.variante === "isolamento" && opts.modo === "walkin"
+        ? (opts.especieWalkin ?? "cao")
+        : especieDaColuna(opts.variante);
     const marcadoresFinais =
       opts.variante === "isolamento"
         ? Array.from(new Set([...opts.marcadoresSel, "isolamento"]))
@@ -391,23 +406,7 @@ export function RecepcaoPage() {
         });
       }
 
-      if (opts.emergencia) {
-        const emerg = await api<{ fila: { estado: string } }>(
-          `/atendimentos/${body.id}/emergencia`,
-          {
-            method: "POST",
-            perfil: "recepcao",
-            body: JSON.stringify({ emergencia: true }),
-          },
-        );
-        setMsg(
-          emerg.fila.estado === "em_atendimento"
-            ? `Emergência ${body.codigo} em atendimento`
-            : `Emergência ${body.codigo} priorizada na fila`,
-        );
-      } else {
-        setMsg(`Ingresso ${body.codigo} na posição ${body.fila.posicao}`);
-      }
+      setMsg(`Ingresso ${body.codigo} na posição ${body.fila.posicao}`);
 
       setUltimo(body);
       setLinkCopiado(false);
@@ -415,16 +414,15 @@ export function RecepcaoPage() {
       await recarregar();
     } catch (err) {
       aplicarErros(err, "Falha ao colocar na fila");
+      setErroDialog(
+        err instanceof Error ? err.message : "Falha ao colocar na fila",
+      );
     }
   }
 
   const linkAbsoluto = ultimo
     ? `${window.location.origin}${ultimo.link_tutor.startsWith("/") ? "" : "/"}${ultimo.link_tutor}`
     : null;
-  const qrUrl = linkAbsoluto
-    ? `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(linkAbsoluto)}`
-    : null;
-
   async function copiarLinkTutor() {
     if (!linkAbsoluto) return;
     try {
@@ -443,7 +441,13 @@ export function RecepcaoPage() {
       <header className="page__header">
         <h2>Fila</h2>
         <div className="page__meta">
-          {atualizando ? <span className="aviso">Atualizando…</span> : null}
+          <span
+            className="aviso aviso--slot"
+            aria-live="polite"
+            style={{ visibility: atualizando ? "visible" : "hidden" }}
+          >
+            Atualizando…
+          </span>
           <span>
             Isolamento:{" "}
             <span
@@ -495,12 +499,15 @@ export function RecepcaoPage() {
           entradas={colunas.caes}
           busyId={busyId}
           addAberto={colunaAdd === "cao"}
-          onAbrir={() => setColunaAdd("cao")}
+          onAbrir={() => {
+            setErroDialog("");
+            setColunaAdd("cao");
+          }}
           onFechar={() => setColunaAdd(null)}
           animais={animaisWalkIn.filter((a) => a.especieFila === "cao")}
           nomeTutor={nomeTutor}
+          erroDialog={colunaAdd === "cao" ? erroDialog : ""}
           onAdicionar={(o) => void adicionarNaColuna({ ...o, variante: "cao" })}
-          onEmergencia={marcarEmergencia}
           onCancelar={tirarDaFila}
         />
         <FilaColuna
@@ -509,14 +516,17 @@ export function RecepcaoPage() {
           entradas={colunas.gatos}
           busyId={busyId}
           addAberto={colunaAdd === "gato"}
-          onAbrir={() => setColunaAdd("gato")}
+          onAbrir={() => {
+            setErroDialog("");
+            setColunaAdd("gato");
+          }}
           onFechar={() => setColunaAdd(null)}
           animais={animaisWalkIn.filter((a) => a.especieFila === "gato")}
           nomeTutor={nomeTutor}
+          erroDialog={colunaAdd === "gato" ? erroDialog : ""}
           onAdicionar={(o) =>
             void adicionarNaColuna({ ...o, variante: "gato" })
           }
-          onEmergencia={marcarEmergencia}
           onCancelar={tirarDaFila}
         />
         <FilaColuna
@@ -525,14 +535,17 @@ export function RecepcaoPage() {
           entradas={colunas.silvestres}
           busyId={busyId}
           addAberto={colunaAdd === "silvestre"}
-          onAbrir={() => setColunaAdd("silvestre")}
+          onAbrir={() => {
+            setErroDialog("");
+            setColunaAdd("silvestre");
+          }}
           onFechar={() => setColunaAdd(null)}
           animais={animaisWalkIn.filter((a) => a.especieFila === "silvestre")}
           nomeTutor={nomeTutor}
+          erroDialog={colunaAdd === "silvestre" ? erroDialog : ""}
           onAdicionar={(o) =>
             void adicionarNaColuna({ ...o, variante: "silvestre" })
           }
-          onEmergencia={marcarEmergencia}
           onCancelar={tirarDaFila}
         />
         <FilaColuna
@@ -541,14 +554,17 @@ export function RecepcaoPage() {
           entradas={colunas.isolamento}
           busyId={busyId}
           addAberto={colunaAdd === "isolamento"}
-          onAbrir={() => setColunaAdd("isolamento")}
+          onAbrir={() => {
+            setErroDialog("");
+            setColunaAdd("isolamento");
+          }}
           onFechar={() => setColunaAdd(null)}
           animais={animaisWalkIn}
           nomeTutor={nomeTutor}
+          erroDialog={colunaAdd === "isolamento" ? erroDialog : ""}
           onAdicionar={(o) =>
             void adicionarNaColuna({ ...o, variante: "isolamento" })
           }
-          onEmergencia={marcarEmergencia}
           onCancelar={tirarDaFila}
         />
       </div>
@@ -590,14 +606,10 @@ export function RecepcaoPage() {
               </button>
             </div>
           </div>
-          {qrUrl ? (
-            <img
-              className="ticket__qr"
-              src={qrUrl}
-              alt="QR do link do tutor"
-              width={160}
-              height={160}
-            />
+          {linkAbsoluto ? (
+            <div className="ticket__qr">
+              <QrCodeLocal texto={linkAbsoluto} />
+            </div>
           ) : null}
         </div>
       ) : null}
@@ -709,7 +721,7 @@ export function RecepcaoPage() {
               <label>
                 Porte
                 <select value={porte} onChange={(e) => setPorte(e.target.value)}>
-                  {OPCOES_PORTE.map((p) => (
+                  {OPCOES_PORTE.filter((p) => p !== "grande").map((p) => (
                     <option key={p} value={p}>
                       {rotuloPorte(p)}
                     </option>
@@ -785,7 +797,12 @@ function PainelEmAtendimento({
   onCapacidade: (n: number) => void;
 }) {
   const [configAberto, setConfigAberto] = useState(false);
+  const [rascunhoCap, setRascunhoCap] = useState(capacidade);
   const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setRascunhoCap(capacidade);
+  }, [capacidade]);
 
   useEffect(() => {
     if (!configAberto) return;
@@ -830,11 +847,18 @@ function PainelEmAtendimento({
                 <input
                   type="number"
                   min={1}
-                  value={capacidade}
+                  value={rascunhoCap}
                   autoFocus
                   onChange={(e) =>
-                    onCapacidade(Number(e.target.value) || 1)
+                    setRascunhoCap(Number(e.target.value) || 1)
                   }
+                  onBlur={() => onCapacidade(rascunhoCap)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      onCapacidade(rascunhoCap);
+                      setConfigAberto(false);
+                    }
+                  }}
                 />
               </label>
             </div>
@@ -862,12 +886,8 @@ function PainelEmAtendimento({
                 {emCurso.codigo}
                 {emCurso.tipo ? ` · ${rotuloTipo(emCurso.tipo)}` : ""}
                 {" · começou "}
-                {horaCurta(emCurso.inicio_real)}
-                {" · "}
-                {faixaEspera(
-                  emCurso.espera_atual_p50,
-                  emCurso.espera_atual_p90,
-                )}
+                {dataHoraCurta(emCurso.inicio_real)}
+                {" · Em atendimento"}
               </p>
             </li>
           ))}
@@ -888,8 +908,8 @@ function FilaColuna({
   animais,
   nomeTutor,
   onAdicionar,
-  onEmergencia,
   onCancelar,
+  erroDialog,
 }: {
   titulo: string;
   variante: VarianteColuna;
@@ -900,18 +920,17 @@ function FilaColuna({
   onFechar: () => void;
   animais: Animal[];
   nomeTutor: (id: string) => string;
+  erroDialog: string;
   onAdicionar: (opts: {
     modo: "animal" | "walkin";
     animalIdSel: string;
     tipoSel: string;
     porteSel: string;
     marcadoresSel: string[];
-    emergencia: boolean;
+    especieWalkin?: string;
   }) => void;
-  onEmergencia: (id: string) => void;
   onCancelar: (id: string) => void;
 }) {
-  const itens = entradas.flatMap(([, lista]) => lista);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const addBtnRef = useRef<HTMLButtonElement>(null);
   const [modo, setModo] = useState<"animal" | "walkin">("animal");
@@ -921,14 +940,15 @@ function FilaColuna({
   const [marcadoresSel, setMarcadoresSel] = useState<string[]>(
     variante === "isolamento" ? ["isolamento"] : [],
   );
-  const [emergencia, setEmergencia] = useState(false);
+  const [especieWalkin, setEspecieWalkin] = useState("cao");
+  const totalNaColuna = entradas.reduce((n, [, lista]) => n + lista.length, 0);
 
   const estavaAberto = useRef(false);
   useEffect(() => {
     if (addAberto && !estavaAberto.current) {
       setAnimalIdSel(animais[0]?.id ?? "");
       setMarcadoresSel(variante === "isolamento" ? ["isolamento"] : []);
-      setEmergencia(false);
+      setEspecieWalkin("cao");
       setModo("animal");
     }
     if (
@@ -958,7 +978,7 @@ function FilaColuna({
       <div className="fila-col__cabeca">
         <span>
           {titulo}
-          <span className="fila-col__count">{itens.length}</span>
+          <span className="fila-col__count">{totalNaColuna}</span>
         </span>
         <button
           ref={addBtnRef}
@@ -1005,10 +1025,14 @@ function FilaColuna({
               tipoSel,
               porteSel,
               marcadoresSel,
-              emergencia,
+              especieWalkin:
+                variante === "isolamento" && modo === "walkin"
+                  ? especieWalkin
+                  : undefined,
             });
           }}
         >
+          {erroDialog ? <p className="erro">{erroDialog}</p> : null}
           <div className="fila-dialog__modo">
             <button
               type="button"
@@ -1041,19 +1065,36 @@ function FilaColuna({
               </select>
             </label>
           ) : (
-            <label>
-              Porte
-              <select
-                value={porteSel}
-                onChange={(e) => setPorteSel(e.target.value)}
-              >
-                {OPCOES_PORTE.filter((p) => p !== "grande").map((p) => (
-                  <option key={p} value={p}>
-                    {rotuloPorte(p)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <>
+              {variante === "isolamento" ? (
+                <label>
+                  Espécie
+                  <select
+                    value={especieWalkin}
+                    onChange={(e) => setEspecieWalkin(e.target.value)}
+                  >
+                    {OPCOES_ESPECIE.map((e) => (
+                      <option key={e} value={e}>
+                        {rotuloEspecie(e)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+              <label>
+                Porte
+                <select
+                  value={porteSel}
+                  onChange={(e) => setPorteSel(e.target.value)}
+                >
+                  {OPCOES_PORTE.filter((p) => p !== "grande").map((p) => (
+                    <option key={p} value={p}>
+                      {rotuloPorte(p)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
           )}
           <label>
             Tipo
@@ -1091,14 +1132,6 @@ function FilaColuna({
           ) : (
             <p className="muted">Marcador isolamento aplicado</p>
           )}
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={emergencia}
-              onChange={(e) => setEmergencia(e.target.checked)}
-            />
-            Emergência (vai direto se houver vaga)
-          </label>
           <button
             type="submit"
             className="primary fila-dialog__submit"
@@ -1109,54 +1142,51 @@ function FilaColuna({
         </form>
       </dialog>
       <div className="fila-col__corpo">
-        {itens.length === 0 ? <p className="muted">Vazia</p> : null}
-        <ul className="fila-linhas">
-          {itens.map((i) => (
-            <li
-              key={i.id}
-              className={
-                i.emergencia ? "fila-linha fila-linha--emergencia" : "fila-linha"
-              }
-            >
-              <div className="fila-linha__topo">
-                <span className="fila-linha__pos">{i.posicao}</span>
-                <strong className="fila-linha__nome">{tituloCaso(i)}</strong>
-                {i.emergencia ? (
-                  <span className="badge badge--emergencia">Emergência</span>
-                ) : null}
-              </div>
-              <p className="fila-linha__detalhe">
-                {i.codigo}
-                {i.tipo ? ` · ${rotuloTipo(i.tipo)}` : ""}
-                {` · ${rotuloRisco(i.risco)}`}
-              </p>
-              <p className="fila-linha__tempo">
-                Entrou {horaCurta(i.criado_em)} ·{" "}
-                {faixaEspera(i.espera_atual_p50, i.espera_atual_p90)}
-              </p>
-              <div className="fila-linha__acoes">
-                {!i.emergencia ? (
-                  <button
-                    type="button"
-                    className="danger"
-                    disabled={busyId === i.id}
-                    onClick={() => void onEmergencia(i.id)}
-                  >
-                    Emergência
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  className="ghost"
-                  disabled={busyId === i.id}
-                  onClick={() => void onCancelar(i.id)}
+        {entradas.length === 0 ? <p className="muted">Vazia</p> : null}
+        {entradas.map(([chave, lista]) => (
+          <div key={chave} className="fila-subfila">
+            <p className="fila-subfila__titulo muted">{rotuloSubfila(chave)}</p>
+            <ul className="fila-linhas">
+              {lista.map((i) => (
+                <li
+                  key={i.id}
+                  className={
+                    i.emergencia
+                      ? "fila-linha fila-linha--emergencia"
+                      : "fila-linha"
+                  }
                 >
-                  Tirar da fila
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
+                  <div className="fila-linha__topo">
+                    <span className="fila-linha__pos">{i.posicao}</span>
+                    <strong className="fila-linha__nome">{tituloCaso(i)}</strong>
+                    {i.emergencia ? (
+                      <span className="badge badge--emergencia">Emergência</span>
+                    ) : null}
+                  </div>
+                  <p className="fila-linha__detalhe">
+                    {i.codigo}
+                    {i.tipo ? ` · ${rotuloTipo(i.tipo)}` : ""}
+                    {` · ${rotuloRisco(i.risco)}`}
+                  </p>
+                  <p className="fila-linha__tempo">
+                    Entrou {dataHoraCurta(i.criado_em)} ·{" "}
+                    {faixaEspera(i.espera_atual_p50, i.espera_atual_p90)}
+                  </p>
+                  <div className="fila-linha__acoes">
+                    <button
+                      type="button"
+                      className="ghost"
+                      disabled={busyId === i.id}
+                      onClick={() => void onCancelar(i.id)}
+                    >
+                      Tirar da fila
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </div>
   );

@@ -58,6 +58,16 @@ export async function registerAtendimentos(app: FastifyInstance): Promise<void> 
       return reply.status(422).send(erros);
     }
 
+    if (parsed.data.porte === "grande") {
+      return reply.status(422).send([
+        {
+          codigo: 422 as const,
+          campo: "porte",
+          mensagem: "grandes so por agenda",
+        },
+      ]);
+    }
+
     const body = await criarAtendimento(parsed.data);
     return reply.status(201).send(body);
   });

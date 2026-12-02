@@ -15,14 +15,49 @@ export async function api<T>(
   }
   const res = await fetch(urlApi(path), { ...init, headers });
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
+  let data: unknown = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw Object.assign(new Error(`Resposta invalida em ${path}`), {
+        status: res.status,
+        body: text.slice(0, 200),
+      });
+    }
+  }
   if (!res.ok) {
-    throw Object.assign(new Error(`HTTP ${res.status}`), {
+    const mensagem = mensagemErroApi(res.status, data);
+    throw Object.assign(new Error(mensagem), {
       status: res.status,
       body: data,
     });
   }
   return data as T;
+}
+
+function mensagemErroApi(status: number, data: unknown): string {
+  if (data && typeof data === "object") {
+    if ("mensagem" in data && typeof (data as { mensagem: unknown }).mensagem === "string") {
+      return (data as { mensagem: string }).mensagem;
+    }
+    if (Array.isArray(data)) {
+      const textos = data
+        .map((item) =>
+          item &&
+          typeof item === "object" &&
+          "mensagem" in item &&
+          typeof (item as { mensagem: unknown }).mensagem === "string"
+            ? (item as { mensagem: string }).mensagem
+            : null,
+        )
+        .filter(Boolean);
+      if (textos.length > 0) {
+        return textos.join("; ");
+      }
+    }
+  }
+  return `HTTP ${status}`;
 }
 
 export { JSON_HEADERS };
