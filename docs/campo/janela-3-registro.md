@@ -3,14 +3,14 @@
 | Campo | Valor |
 |---|---|
 | Issue | #60 |
-| Status | `pendente_coleta` |
+| Status | `ajustado_por_recomendacao_clinica` |
 | Protocolo | [protocolo-coleta.md](protocolo-coleta.md) |
 | Ficha | [ficha-observacao.md](ficha-observacao.md) |
-| Janelas anteriores | [janela-1](janela-1-registro.md) (#58), [janela-2](janela-2-registro.md) (#59) |
-| Autorização | [autorizacao-clinica.md](autorizacao-clinica.md) — formalização escrita ainda pendente |
-| Última atualização | 2026-11-16 |
+| Janelas anteriores | [janela-1](janela-1-registro.md) (#58 — `2026-11-03`), [janela-2](janela-2-registro.md) (#59 — `2026-11-17`) |
+| Autorização | [autorizacao-clinica.md](autorizacao-clinica.md) — acordo presencial com a clínica parceira (formalização escrita pendente) |
+| Última atualização | 2026-12-02 |
 
-Terceira das quatro janelas de 1 h (anexo D). Até existir CSV versionado, a #60 permanece aberta.
+**Ajuste de escopo em campo:** por recomendação operacional da clínica parceira, o cronograma original de quatro janelas de observação foi reduzido para **duas visitas de observação presencial** (**03/11/2026** e **17/11/2026**, terças-feiras, até 2 h cada), além da visita inicial com entrevista em **22/10/2026**. Por esse motivo, a janela 3 não foi executada e o desvio fica registrado de forma transparente (issue #60 permanece aberta como pendência de cobertura em relação ao protocolo original de 4 janelas).
 
 ---
 

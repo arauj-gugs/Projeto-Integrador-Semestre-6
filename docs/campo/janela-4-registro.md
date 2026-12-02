@@ -3,15 +3,15 @@
 | Campo | Valor |
 |---|---|
 | Issue | #61 |
-| Status | `pendente_coleta` |
+| Status | `ajustado_por_recomendacao_clinica` |
 | Protocolo | [protocolo-coleta.md](protocolo-coleta.md) |
 | Ficha | [ficha-observacao.md](ficha-observacao.md) |
-| Janelas anteriores | [1](janela-1-registro.md) (#58), [2](janela-2-registro.md) (#59), [3](janela-3-registro.md) (#60) |
-| Série consolidada | [serie-registro.md](serie-registro.md) ([#65](https://github.com/arauj-gugs/Projeto-Integrador-Semestre-6/issues/65); `pendente_coleta`) |
-| Autorização | [autorizacao-clinica.md](autorizacao-clinica.md) — formalização escrita ainda pendente |
-| Última atualização | 2026-11-16 |
+| Janelas anteriores | [1](janela-1-registro.md) (#58 — `2026-11-03`), [2](janela-2-registro.md) (#59 — `2026-11-17`), [3](janela-3-registro.md) (#60 — ajustada) |
+| Série consolidada | [serie-registro.md](serie-registro.md) ([#65](https://github.com/arauj-gugs/Projeto-Integrador-Semestre-6/issues/65); `parcial_pendente_transcricao`) |
+| Autorização | [autorizacao-clinica.md](autorizacao-clinica.md) — acordo presencial com a clínica parceira (formalização escrita pendente) |
+| Última atualização | 2026-12-02 |
 
-Quarta e última janela obrigatória de 1 h (anexo D). Até existir CSV versionado, a #61 permanece aberta.
+**Ajuste de escopo em campo:** por recomendação operacional da clínica parceira, as quatro visitas de observação originalmente previstas foram reduzidas para **duas visitas** (além da visita inicial de **22/10/2026**), realizadas às terças-feiras (**03/11/2026** e **17/11/2026**, duração ≤ 2 h cada), quando o movimento é mais frequente (sobretudo no início do mês). Assim, a janela 4 não foi executada e a meta acumulada de 40 atendimentos em 4 janelas em CSV consolidado permanece formalmente aberta (#61 / #65).
 
 ---
 
