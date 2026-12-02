@@ -66,6 +66,7 @@ flowchart LR
 | 2026-11-16 | Gustavo Vieira | Cursor (agente) | Painel hospitalar da fila: nomes, tempos, emergência pela recepção, tirar da fila (desistência) | Snapshot enriquecido; `POST /cancelar`; auth emergência recepção+vet; recálculo espera como `emergencia`; home = painel; ingresso recolhido | Exceção explícita a RF-05 na decisão de campo; tutor ainda 403; sem chamar fora de ordem |
 | 2026-11-16 | Gustavo Vieira | Cursor (agente) | Recepção kanban: + nas colunas, emergência direta, Em atendimento Cães/Outros | `recursos` multi-slot; `chamar-proximo` por lane + recepção; `GET/PATCH /fila/capacidades`; snapshot com lanes caes/outros; UI recepção/vet/TV | Capacidades só em memória; colunas de espera inalteradas; exceção RF-15 (recepção chama) |
 | 2026-11-23 | Gustavo Vieira | Cursor (agente) | Registrar a ata da reunião de segunda-feira (Empresa B, marco de bancada cruzada) e commitar no mesmo dia | Arquivo `docs/atas/2026-11-23.md` conforme o texto informado; sem conversão de frentes 1–3 para Domínio/Canais/Borda nem escala 0–4 | Texto da ata mantido literalmente; ausentes e bloqueios marcados como não informados |
+| 2026-12-02 | Lucion | Copilot SDK no VS Code | Corrigir o contrato de localização para rejeitar `recusou: true` com consentimento concedido | Teste de regressão e refinamento Zod para validar a combinação contraditória | Validados com `npm test -w packages/contratos` e `npm run typecheck`; a equipe revisará a redação deste registro antes do commit |
 
 ## Erro da ferramenta identificado pela equipe
 
