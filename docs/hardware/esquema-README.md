@@ -17,6 +17,6 @@ Documentação de processo fica em `docs/`; firmware e contratos em `packages/co
 
 **Contrato #64:** [contrato-borda-registro.md](contrato-borda-registro.md) · fixtures em `packages/contratos/fixtures/borda/`.
 
-**Bancada #67:** [ambiente-registro.md](../bancada/ambiente-registro.md) · [manual-bancada.md](../manual-bancada.md) (`pendente_publicacao`).
+**Bancada #67:** [ambiente-registro.md](../bancada/ambiente-registro.md) · [manual-bancada.md](../manual-bancada.md) (`publicado`).
 
 **Próximo:** #68 protótipo opcional.

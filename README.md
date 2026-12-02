@@ -2,6 +2,8 @@
 
 _Sistema de fila e chamada para clínicas veterinárias — Projeto Integrador do 6º período de Engenharia de Computação (UNASP-EC, 2026/2)_
 
+> **Repositório oficial da Empresa 02:** `https://github.com/arauj-gugs/Projeto-Integrador-Semestre-6` (mantido por Gustavo Vieira / `arauj-gugs`). Este é o **único repositório oficial** a ser considerado para a avaliação final. Forks existentes (como `epilihP/Projeto-Integrador-Semestre-6`, parado em 16/11/2026) são cópias pessoais/históricas e **não** representam o estado oficial da empresa.
+
 [Equipe](#equipe) • [Tema](#tema) • [Escopo](#escopo) • [Arquitetura](#arquitetura) • [Hardware](#hardware) • [Casos de Uso](#casos-de-uso) • [Cronograma](#cronograma) • [Avaliação](#avaliação) • [Como Rodar](#como-rodar) • [Documentação](#documentação)
 
 ![Infográfico do projeto Fila Virtual](docs/assets/infografico-fila-virtual.png)
@@ -17,7 +19,7 @@ A empresa se organiza em **três frentes** (exigência do caderno, seção 3) e 
 | Gerente de projeto | — | Gustavo Vieira |
 | Arquiteto | — | Gustavo Vieira |
 | Squad 1 — Fila (F3) | Domínio | Luís Gabriel |
-| Squad 2 — Estimativa (F1) | Domínio | Gustavo Vieira, Gabriel Ciloé, Kevilly Vitória, Guilherme Pires |
+| Squad 2 — Estimativa (F1) | Domínio | Gustavo Vieira, Guilherme Pires _(Gabriel Ciloé e Kevilly Vitória deixaram a equipe — ver revisão no ADR-000)_ |
 | Squad 3 — Tutor (F2) | Canais | Jenifer Gomes |
 | Squad 4 — Campo e hardware | Borda | Philipe Gonçalves, Bruno Avelino |
 
@@ -163,7 +165,7 @@ Hot reload: a API usa `tsx watch`; as telas usam Vite HMR. Não é necessário n
 **Primeira vez** (clone / máquina nova):
 
 ```bash
-git clone <url-do-repositorio>
+git clone https://github.com/arauj-gugs/Projeto-Integrador-Semestre-6.git
 cd Projeto-Integrador-Semestre-6
 npm install
 cp apps/api/.env.example apps/api/.env   # se ainda não existir
@@ -220,4 +222,6 @@ npm run typecheck                 # tsc nos workspaces
 | [docs/test-strategy.md](docs/test-strategy.md) | Estratégia de testes v0.1 |
 | [docs/registro-ia.md](docs/registro-ia.md) | Registro de uso de IA |
 | [docs/atas/](docs/atas/) | Atas das reuniões de segunda-feira |
+| [docs/licoes-aprendidas.md](docs/licoes-aprendidas.md) | Lições aprendidas e retrospectiva da entrega final (issue #15) |
+| [docs/avaliacao/devolutiva-avaliacao-final-2026-11-30.md](docs/avaliacao/devolutiva-avaliacao-final-2026-11-30.md) | Devolutiva da avaliação final de 30/11/2026 ([PDF](docs/avaliacao/devolutiva-avaliacao-final-2026-11-30.pdf)) |
 | [Caderno do aluno (PDF)](Projeto_Integrador_Fila_Virtual_Caderno_do_Aluno_1.pdf) | Enunciado oficial do projeto |

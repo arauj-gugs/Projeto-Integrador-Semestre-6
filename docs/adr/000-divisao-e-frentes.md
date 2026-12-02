@@ -1,7 +1,8 @@
 # ADR-000 — Divisao da empresa em frentes e squads
 
 Data: 2026-10-20
-Status: proposto
+Última revisão: 2026-12-02
+Status: aceito (revisado em 2026-12-02)
 Decidem: Gustavo Vieira (gerente e arquiteto), assembleia da empresa
 
 ## Contexto
@@ -142,7 +143,7 @@ tambem e da empresa inteira.
 | Gerente de projeto | Gustavo Vieira |
 | Arquiteto | Gustavo Vieira |
 | Squad 1 — Fila | Luís Gabriel |
-| Squad 2 — Estimativa | Gustavo Vieira, Gabriel Ciloé, Kevilly Vitória, Guilherme Pires |
+| Squad 2 — Estimativa | Gustavo Vieira, Guilherme Pires _(Gabriel Ciloé e Kevilly Vitória deixaram a equipe)_ |
 | Squad 3 — Tutor | Jenifer Gomes |
 | Squad 4 — Campo e hardware | Philipe Gonçalves, Bruno Avelino |
 
@@ -167,3 +168,7 @@ obrigatoria, entao o squad precisa de reforco antes do marco de 26/10.
   entao as revisoes de codigo cruzam squads.
 - Fora de escopo: decisao clinica pelo sistema, rastreamento continuo no
   navegador e prototipo de hardware em operacao como compromisso (e bonus).
+
+## Revisão (2026-12-02)
+
+A composição inicial registrada em 20/10 não se sustentou integralmente ao longo do semestre: **Gabriel Ciloé** e **Kevilly Vitória** deixaram a equipe, reduzindo a composição original do Squad 2, e a execução das entregas finais (correções da bancada cruzada, revisões de PR, validação de contratos e ajustes de deploy) passou a ocorrer de forma transversal entre os integrantes ativos. A estrutura de três frentes (Domínio, Canais, Borda) e os três contratos de interface foram mantidos; a rastreabilidade nominal completa das contribuições de todos os integrantes ativos fica consolidada na ata de encerramento.

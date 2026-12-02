@@ -4,9 +4,9 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Em revisão |
+| Status | Aceito (v0.1) |
 | Versão | 0.1 |
-| Autores | `<arquiteto>`, `<representantes das frentes Domínio, Canais e Borda>` |
+| Autores | Gustavo Vieira (arquiteto e frente Domínio), Jenifer Gomes (frente Canais), Philipe Gonçalves (frente Borda) |
 | Data | 2026-10-14 |
 | Marco | S4 (26/10) — Marco crítico de arquitetura |
 | Substitui | — |
