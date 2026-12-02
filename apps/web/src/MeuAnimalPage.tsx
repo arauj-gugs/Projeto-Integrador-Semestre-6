@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { api } from "./api";
-import { rotuloEspecie, rotuloPorte } from "./rotulos";
+import { rotuloEspecie, rotuloPorte, rotuloSexo } from "./rotulos";
+import { erroTelefoneEntrada, soDigitosTelefone } from "./telefone";
 
 type Animal = {
   id: string;
@@ -27,21 +28,36 @@ export function MeuAnimalPage() {
   const [dados, setDados] = useState<AcessoResp | null>(null);
   const [erro, setErro] = useState("");
 
+  const telDigitos = soDigitosTelefone(telefone);
+  const erroTel = erroTelefoneEntrada(telefone);
+  const telOk = erroTel === null;
+  const pinOk = pin.trim().length >= 4;
+  const podeEntrar = telOk && pinOk;
+
   async function onAcesso(e: FormEvent) {
     e.preventDefault();
     setErro("");
     setDados(null);
+    if (!podeEntrar) {
+      setErro(erroTel ?? "PIN deve ter pelo menos 4 caracteres");
+      return;
+    }
     try {
       const body = await api<AcessoResp>("/tutor/acesso", {
         method: "POST",
         body: JSON.stringify({
-          telefone: telefone.trim(),
+          telefone: telDigitos,
           pin: pin.trim(),
         }),
       });
       setDados(body);
-    } catch {
-      setErro("Telefone ou PIN inválidos");
+    } catch (err) {
+      const status = (err as { status?: number }).status;
+      setErro(
+        status === 429
+          ? "Muitas tentativas; aguarde um minuto"
+          : "Telefone ou PIN inválidos",
+      );
     }
   }
 
@@ -60,13 +76,15 @@ export function MeuAnimalPage() {
             value={telefone}
             onChange={(e) => setTelefone(e.target.value)}
             required
-            minLength={8}
+            inputMode="numeric"
             autoComplete="tel"
+            maxLength={18}
           />
         </label>
         <label>
           PIN
           <input
+            type="password"
             value={pin}
             onChange={(e) => setPin(e.target.value)}
             required
@@ -74,7 +92,23 @@ export function MeuAnimalPage() {
             autoComplete="one-time-code"
           />
         </label>
-        <button type="submit">Entrar</button>
+        <button
+          type="submit"
+          disabled={!podeEntrar}
+          aria-describedby={podeEntrar ? undefined : "meu-animal-hint"}
+          title={
+            podeEntrar
+              ? undefined
+              : (erroTel ?? "PIN deve ter pelo menos 4 caracteres")
+          }
+        >
+          Entrar
+        </button>
+        {!podeEntrar ? (
+          <p id="meu-animal-hint" className="muted form-hint">
+            Informe telefone (10 a 15 dígitos 0–9) e PIN com 4 ou mais caracteres.
+          </p>
+        ) : null}
       </form>
 
       {erro ? <p className="flash flash--erro">{erro}</p> : null}
@@ -94,7 +128,7 @@ export function MeuAnimalPage() {
                   {a.especieDetalhe ? ` / ${a.especieDetalhe}` : ""} ·{" "}
                   {rotuloPorte(a.porte)}
                   {a.raca ? ` · ${a.raca}` : ""}
-                  {a.sexo ? ` · ${a.sexo}` : ""}
+                  {a.sexo ? ` · ${rotuloSexo(a.sexo)}` : ""}
                 </li>
               ))}
             </ul>

@@ -166,7 +166,7 @@ async function main(): Promise<void> {
   const t3 = Date.now();
   const d3 = await request<AtendimentoCriado>("POST", "/atendimentos", {
     especie: "cao",
-    porte: "grande",
+    porte: "medio",
     tipo_atendimento: "consulta",
   });
   const p50D3Ingresso = d3.estimativa.p50;

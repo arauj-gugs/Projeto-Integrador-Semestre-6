@@ -15,7 +15,7 @@ Empresa **02** do 6º período de Engenharia de Computação (UNASP-EC, 2026/2).
 | Squad 3 — Tutor (F2), frente Canais | Jenifer Gomes |
 | Squad 4 — Campo e hardware, frente Borda | Philipe Gonçalves, Bruno Avelino |
 
-Demais colaboradores ativos em PRs, revisões, testes e correções da bancada (Cleive Costa, Kristian Apaza, Leonardo Portugal, Lucas Freitas Dias Gonçalves, Lucion e Pedro Brito) têm autoria registrada no histórico do repositório oficial e consolidada na ata de encerramento.
+Demais colaboradores ativos em PRs, revisões, testes e correções da bancada (Cleive Costa, Kristian Apaza, Leonardo Portugal, Lucas Freitas Dias Gonçalves e Pedro Brito) têm autoria registrada no histórico do repositório oficial e consolidada na ata de encerramento.
 
 ## Tema
 
@@ -43,7 +43,7 @@ Stack: Node.js 24 + Fastify + Zod, React + Vite, PostgreSQL ([ADR-004](adr/004-e
 - [RFC de arquitetura](rfc/rfc-001-arquitetura-mvp.md)
 - [ADR-005 — hardware de borda](adr/005-escolha-do-hardware.md) (totem, painel, HTTP, 5 V)
 - [Hardware — esquemas C5](hardware/esquema-registro.md) ([painel](hardware/esquema-painel.md), [totem](hardware/esquema-totem.md)) · [contrato Borda #64](hardware/contrato-borda-registro.md)
-- [Bancada cruzada #67](bancada/ambiente-registro.md) · [manual de acesso](manual-bancada.md) · [respostas B01–B41](bancada/respostas-b01-b41.md)
+- [Bancada cruzada #67](bancada/ambiente-registro.md) · [manual de acesso](manual-bancada.md) · [respostas B01–B41](bancada/respostas-b01-b41.md) · [reclassificação higiene cadastro](bancada/reclassificacao-higiene.md)
 - [Plano de SCM](scm-plan.md)
 - [Estratégia de testes](test-strategy.md)
 - [Lições aprendidas (#15)](licoes-aprendidas.md)

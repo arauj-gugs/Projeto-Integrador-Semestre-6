@@ -41,6 +41,12 @@ const RISCOS: Record<string, string> = {
   cio: "Cio",
 };
 
+const SEXOS: Record<string, string> = {
+  macho: "Macho",
+  femea: "Fêmea",
+  nao_informado: "Não informado",
+};
+
 export function rotuloTipo(valor: string): string {
   return TIPOS[valor] ?? valor;
 }
@@ -55,6 +61,10 @@ export function rotuloPorte(valor: string): string {
 
 export function rotuloRisco(valor: string): string {
   return RISCOS[valor] ?? valor;
+}
+
+export function rotuloSexo(valor: string): string {
+  return SEXOS[valor] ?? valor;
 }
 
 export const OPCOES_PORTE = ["pequeno", "medio", "grande"] as const;
