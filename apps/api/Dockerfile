@@ -12,7 +12,9 @@ RUN npm ci --include=dev
 COPY packages/contratos packages/contratos
 COPY apps/api apps/api
 
+RUN npm run db:migrate -w apps/api
+
 ENV NODE_ENV=production
 EXPOSE 3000
 
-CMD ["sh", "-c", "npm run db:migrate -w apps/api && npm run start -w apps/api"]
+CMD ["npm", "run", "start", "-w", "apps/api"]

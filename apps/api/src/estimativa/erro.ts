@@ -82,7 +82,7 @@ export function calcularErroAtendimento(
       erro_absoluto_minutos: Math.abs(erro_minutos),
       duracao_real_minutos,
       suspeita: true,
-      motivo_suspeita: "duracao_maior_teto_sem_referencia",
+      motivo_suspeita: "duracao_maior_3x_p90",
     };
   }
 

@@ -266,24 +266,26 @@ export async function recalcularFila(agora = new Date()) {
 
 export type HistoricoInvalido = { codigo: 422; campo: "dia"; mensagem: string };
 
+export type HistoricoDoDia = Awaited<ReturnType<typeof historicoDoDiaCorpo>>;
+
+export type ResultadoHistorico =
+  | { ok: true; dados: HistoricoDoDia }
+  | { ok: false; erro: HistoricoInvalido };
+
 export async function historicoDoDia(filtro?: {
   dia?: string;
   tipo?: TipoAtendimento;
-}): Promise<
-  | ReturnType<typeof historicoDoDiaCorpo>
-  | HistoricoInvalido
-> {
+}): Promise<ResultadoHistorico> {
   let dia = filtro?.dia?.trim();
   if (!dia) {
     dia = diaLocalHoje();
   } else if (!validarDiaCalendario(dia)) {
     return {
-      codigo: 422,
-      campo: "dia",
-      mensagem: "data invalida",
+      ok: false,
+      erro: { codigo: 422, campo: "dia", mensagem: "data invalida" },
     };
   }
-  return historicoDoDiaCorpo(dia, filtro?.tipo);
+  return { ok: true, dados: await historicoDoDiaCorpo(dia, filtro?.tipo) };
 }
 
 async function historicoDoDiaCorpo(

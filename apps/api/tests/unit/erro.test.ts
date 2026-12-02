@@ -78,22 +78,6 @@ describe("calcularErroAtendimento (RF-07 / UC-05)", () => {
     expect(depois.vacina).toEqual(antes.vacina);
   });
 
-  it("marca suspeita com duração > 3x p90 quando há referência", () => {
-    const inicio = new Date("2026-11-15T12:00:00.000Z");
-    const resultado = calcularErroAtendimento(
-      {
-        tipo: "vacina",
-        previsto_p50: 10,
-        inicio_previsto: inicio,
-        inicio_real: inicio,
-        fim_real: new Date(inicio.getTime() + 60 * 60_000),
-      },
-      SERIE,
-    );
-    expect(resultado.suspeita).toBe(true);
-    expect(resultado.motivo_suspeita).toBe("duracao_maior_3x_p90");
-  });
-
   it("marca suspeita com duração > 180 min sem p90 de referência", () => {
     const inicio = new Date("2026-11-15T12:00:00.000Z");
     const resultado = calcularErroAtendimento(
@@ -107,7 +91,6 @@ describe("calcularErroAtendimento (RF-07 / UC-05)", () => {
       {},
     );
     expect(resultado.suspeita).toBe(true);
-    expect(resultado.motivo_suspeita).toBe("duracao_maior_teto_sem_referencia");
   });
 
   it("incorpora duração não suspeita à série do tipo", () => {

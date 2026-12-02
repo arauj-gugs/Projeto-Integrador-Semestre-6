@@ -159,6 +159,9 @@ describe("histórico do dia (API)", () => {
       url: "/historico?dia=2026-13-45",
     });
     expect(historico.statusCode).toBe(422);
+    expect(historico.json()).toEqual([
+      { codigo: 422, campo: "dia", mensagem: "data invalida" },
+    ]);
     await app.close();
   });
 });

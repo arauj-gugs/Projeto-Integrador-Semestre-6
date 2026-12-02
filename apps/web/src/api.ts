@@ -41,23 +41,6 @@ function mensagemErroApi(status: number, data: unknown): string {
     if ("mensagem" in data && typeof (data as { mensagem: unknown }).mensagem === "string") {
       return (data as { mensagem: string }).mensagem;
     }
-    if ("erros" in data && Array.isArray((data as { erros: unknown }).erros)) {
-      const textos = (data as { erros: unknown[] }).erros
-        .map((item) => {
-          if (!item || typeof item !== "object") return null;
-          if ("mensagem" in item && typeof (item as { mensagem: unknown }).mensagem === "string") {
-            return (item as { mensagem: string }).mensagem;
-          }
-          if ("message" in item && typeof (item as { message: unknown }).message === "string") {
-            return (item as { message: string }).message;
-          }
-          return null;
-        })
-        .filter(Boolean);
-      if (textos.length > 0) {
-        return textos.join("; ");
-      }
-    }
     if (Array.isArray(data)) {
       const textos = data
         .map((item) =>

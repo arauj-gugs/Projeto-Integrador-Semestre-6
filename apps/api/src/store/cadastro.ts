@@ -101,6 +101,9 @@ export async function listarAnimais(tutorId?: string) {
 }
 
 export async function obterAnimal(id: string) {
+  if (typeof id !== "string" || id.trim().length === 0) {
+    return undefined;
+  }
   const db = getDb();
   const rows = await db.select().from(animais).where(eq(animais.id, id)).limit(1);
   return rows[0];
@@ -129,6 +132,9 @@ export async function registrarTermo(input: {
   animal_id: string;
   finalidade: string;
 }) {
+  if (typeof input.animal_id !== "string" || input.animal_id.trim().length === 0) {
+    throw new Error("animal_id_obrigatorio");
+  }
   const db = getDb();
   const rows = await db
     .insert(termosConsentimento)

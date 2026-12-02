@@ -225,4 +225,15 @@ describe("POST /atendimentos/{id}/localizacao (contrato #43)", () => {
     });
     expect(resp.criterio).toBe("tempo_fixo");
   });
+
+  it("rejeita recusa com consentimento concedido", async () => {
+    const { localizacaoRequestSchema } = await import("../src/localizacao.js");
+    expect(() =>
+      localizacaoRequestSchema.parse({
+        momento: "entrada",
+        consentimento: { concedido: true },
+        recusou: true,
+      }),
+    ).toThrow();
+  });
 });

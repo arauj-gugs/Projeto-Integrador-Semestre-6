@@ -238,5 +238,3 @@
 ## Rastreabilidade
 
 Correções de código na janela de congelamento devem referenciar **CT-Bxx** no título do PR, conforme [scm-plan](../scm-plan.md).
-
-> **Atualização pós-PR #94:** os itens B15–B23, B31–B32, B35 e B40 foram reclassificados como higiene de cadastro/prontuário simulado e polish opcional do painel em [reclassificacao-higiene.md](reclassificacao-higiene.md). B02, B24 e o ERP completo (W-04) permanecem inalterados.

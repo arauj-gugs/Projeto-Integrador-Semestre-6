@@ -39,6 +39,14 @@ export const localizacaoRequestSchema = z
   })
   .strict()
   .superRefine((val, ctx) => {
+    if (val.recusou && val.consentimento.concedido) {
+      ctx.addIssue({
+        code: "custom",
+        message: "recusa nao permitida com consentimento concedido",
+        path: ["recusou"],
+      });
+      return;
+    }
     if (val.recusou || !val.consentimento.concedido) {
       if (val.latitude !== undefined || val.longitude !== undefined) {
         ctx.addIssue({

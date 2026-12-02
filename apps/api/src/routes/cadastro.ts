@@ -18,16 +18,119 @@ import {
 import { criarAtendimento } from "../fila/memoria.js";
 import { AtendimentoNaoEncontrado } from "../fila/erros-dominio.js";
 import { exigirEquipe, exigirEquipeOuDono } from "../auth/prontuario.js";
-import { rateLimitTutorAcesso } from "../http/rate-limit-acesso.js";
-import {
-  acessoDonoBody,
-  agendamentoBody,
-  animalBody,
-  ingressoAnimalBody,
-  pesoBody,
-  termoBody,
-  tutorBody,
-} from "../validacao/cadastro-zod.js";
+
+const tutorBody = z
+  .object({
+    nome: z.string().min(1),
+    telefone: z.string().min(8),
+  })
+  .strict();
+
+const animalBody = z
+  .object({
+    tutor_id: z.string().uuid(),
+    nome: z.string().min(1),
+    especie_fila: especieSchema,
+    especie_detalhe: z.string().nullable().optional(),
+    porte: z.string().min(1),
+    sexo: z.string().nullable().optional(),
+    castrado: z.boolean().nullable().optional(),
+    raca: z.string().nullable().optional(),
+    nascido_em: z.string().datetime().nullable().optional(),
+  })
+  .strict();
+
+const pesoBody = z
+  .object({
+    kg: z.number().int().positive(),
+    medido_em: z.string().datetime().optional(),
+  })
+  .strict();
+
+const termoBody = z
+  .object({
+    tutor_id: z.string().uuid(),
+    animal_id: z.string().uuid(),
+    finalidade: z.string().min(1),
+  })
+  .strict();
+
+const agendamentoBody = z
+  .object({
+    animal_id: z.string().uuid(),
+    tipo: tipoAtendimentoSchema,
+    inicio_em: z.string().datetime(),
+    duracao_minutos: z.number().int().positive(),
+  })
+  .strict();
+
+const ingressoAnimalBody = z
+  .object({
+    tipo_atendimento: tipoAtendimentoSchema,
+    marcadores: z.array(z.enum(["reativo", "cio", "isolamento"])),
+  })
+  .strict();
+
+const acessoDonoBody = z
+  .object({
+    telefone: z.string().min(8),
+    pin: z.string().min(4),
+  })
+  .strict();
+
+export type ValidacaoAnimalTermo =
+  | { ok: true; animalId: string }
+  | {
+      ok: false;
+      status: 404 | 422;
+      body:
+        | { codigo: 404; mensagem: string }
+        | Array<{ codigo: 422; campo: string; mensagem: string }>;
+    };
+
+/**
+ * Valida em tempo de execução que animal_id está definido, existe e pertence ao tutor.
+ */
+export async function validarAnimalDoTermo(
+  tutorId: string,
+  animalId: string | null | undefined,
+): Promise<ValidacaoAnimalTermo> {
+  if (typeof animalId !== "string" || animalId.trim().length === 0) {
+    return {
+      ok: false,
+      status: 422,
+      body: [
+        {
+          codigo: 422,
+          campo: "animal_id",
+          mensagem: "animal_id obrigatorio",
+        },
+      ],
+    };
+  }
+  const animal = await obterAnimal(animalId);
+  if (!animal) {
+    return {
+      ok: false,
+      status: 404,
+      body: { codigo: 404, mensagem: "animal nao encontrado" },
+    };
+  }
+  if (animal.tutorId !== tutorId) {
+    return {
+      ok: false,
+      status: 422,
+      body: [
+        {
+          codigo: 422,
+          campo: "animal_id",
+          mensagem: "animal nao pertence ao tutor",
+        },
+      ],
+    };
+  }
+  return { ok: true, animalId };
+}
 
 function semPinParaDono<T extends { pinAcesso?: string }>(row: T): Omit<T, "pinAcesso"> {
   const { pinAcesso: _, ...resto } = row;
@@ -245,20 +348,18 @@ export async function registerCadastro(app: FastifyInstance): Promise<void> {
     if (!tutor) {
       return reply.status(404).send({ codigo: 404, mensagem: "tutor nao encontrado" });
     }
-    const animal = await obterAnimal(parsed.data.animal_id);
-    if (!animal) {
-      return reply.status(404).send({ codigo: 404, mensagem: "animal nao encontrado" });
+    const validacaoAnimal = await validarAnimalDoTermo(
+      parsed.data.tutor_id,
+      parsed.data.animal_id,
+    );
+    if (!validacaoAnimal.ok) {
+      return reply.status(validacaoAnimal.status).send(validacaoAnimal.body);
     }
-    if (animal.tutorId !== parsed.data.tutor_id) {
-      return reply.status(422).send([
-        {
-          codigo: 422,
-          campo: "animal_id",
-          mensagem: "animal nao pertence ao tutor",
-        },
-      ]);
-    }
-    const termo = await registrarTermo(parsed.data);
+    const termo = await registrarTermo({
+      tutor_id: parsed.data.tutor_id,
+      animal_id: validacaoAnimal.animalId,
+      finalidade: parsed.data.finalidade,
+    });
     return reply.status(201).send(termo);
   });
 
