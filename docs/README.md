@@ -1,17 +1,21 @@
 # Portfólio — Fila Virtual
 
+> **Repositório oficial da Empresa 02:** `https://github.com/arauj-gugs/Projeto-Integrador-Semestre-6` (mantido por `arauj-gugs`). Este é o **único repositório oficial** da equipe para fins de avaliação; forks pessoais/históricos (como `epilihP/Projeto-Integrador-Semestre-6`) não devem ser considerados.
+
 ## Equipe
 
-Empresa `<A/B>` do 6º período de Engenharia de Computação (UNASP-EC, 2026/2). Divisão em três frentes e quatro squads registrada no [ADR-000](adr/000-divisao-e-frentes.md).
+Empresa **02** do 6º período de Engenharia de Computação (UNASP-EC, 2026/2). Divisão em três frentes e quatro squads registrada no [ADR-000](adr/000-divisao-e-frentes.md) (revisado em 2026-12-02).
 
 | Papel / squad | Integrantes |
 |---|---|
 | Gerente de projeto | Gustavo Vieira |
 | Arquiteto | Gustavo Vieira |
 | Squad 1 — Fila (F3), frente Domínio | Luís Gabriel |
-| Squad 2 — Estimativa (F1), frente Domínio | Gustavo Vieira, Gabriel Ciloé, Kevilly Vitória, Guilherme Pires |
+| Squad 2 — Estimativa (F1), frente Domínio | Gustavo Vieira, Guilherme Pires _(Gabriel Ciloé e Kevilly Vitória deixaram a equipe)_ |
 | Squad 3 — Tutor (F2), frente Canais | Jenifer Gomes |
 | Squad 4 — Campo e hardware, frente Borda | Philipe Gonçalves, Bruno Avelino |
+
+Demais colaboradores ativos em PRs, revisões, testes e correções da bancada (Cleive Costa, Kristian Apaza, Leonardo Portugal, Lucas Freitas Dias Gonçalves, Lucion e Pedro Brito) têm autoria registrada no histórico do repositório oficial e consolidada na ata de encerramento.
 
 ## Tema
 
@@ -39,6 +43,8 @@ Stack: Node.js 24 + Fastify + Zod, React + Vite, PostgreSQL ([ADR-004](adr/004-e
 - [RFC de arquitetura](rfc/rfc-001-arquitetura-mvp.md)
 - [ADR-005 — hardware de borda](adr/005-escolha-do-hardware.md) (totem, painel, HTTP, 5 V)
 - [Hardware — esquemas C5](hardware/esquema-registro.md) ([painel](hardware/esquema-painel.md), [totem](hardware/esquema-totem.md)) · [contrato Borda #64](hardware/contrato-borda-registro.md)
-- [Bancada cruzada #67](bancada/ambiente-registro.md) · [manual de acesso](manual-bancada.md) · [respostas B01–B41](bancada/respostas-b01-b41.md) · [relatório de bancada Mocha (simples)](bancada/analise-clinica-mocha.md) ([DOCX](bancada/analise-clinica-mocha.docx)) · [análise detalhada Mocha](bancada/analise-clinica-mocha-detalhado.md)
+- [Bancada cruzada #67](bancada/ambiente-registro.md) · [manual de acesso](manual-bancada.md) · [respostas B01–B41](bancada/respostas-b01-b41.md)
 - [Plano de SCM](scm-plan.md)
 - [Estratégia de testes](test-strategy.md)
+- [Lições aprendidas (#15)](licoes-aprendidas.md)
+- [Devolutiva da avaliação final (30/11)](avaliacao/devolutiva-avaliacao-final-2026-11-30.md) ([PDF](avaliacao/devolutiva-avaliacao-final-2026-11-30.pdf))
