@@ -3,14 +3,14 @@
 | Campo | Valor |
 |---|---|
 | Issue | #59 |
-| Status | `pendente_coleta` |
+| Status | `observacao_realizada_pendente_transcricao` |
 | Protocolo | [protocolo-coleta.md](protocolo-coleta.md) |
 | Ficha | [ficha-observacao.md](ficha-observacao.md) |
-| Janela anterior | [janela-1-registro.md](janela-1-registro.md) (#58) |
-| Autorização | [autorizacao-clinica.md](autorizacao-clinica.md) — formalização escrita ainda pendente |
-| Última atualização | 2026-11-16 |
+| Janela anterior | [janela-1-registro.md](janela-1-registro.md) (#58 — realizada em `2026-11-03`) |
+| Autorização | [autorizacao-clinica.md](autorizacao-clinica.md) — acordo presencial com a clínica parceira (formalização escrita pendente) |
+| Última atualização | 2026-12-02 |
 
-Segunda das quatro janelas de 1 h (anexo D). Até existir CSV versionado, a #59 permanece aberta.
+Segunda visita de observação presencial, executada em **17/11/2026** (terça-feira, duração ≤ 2 h), em data distinta da janela 1 (`2026-11-03`), seguindo a recomendação operacional da clínica parceira. Permanece aberta apenas para transcrição estruturada em CSV (#59).
 
 ---
 
@@ -20,8 +20,8 @@ Ao fechar esta issue, a **data** e o **intervalo de 1 h** desta janela devem ser
 
 | Regra | Estado |
 |---|---|
-| Data `AAAA-MM-DD` ≠ data da janela 1 | Validar quando ambas tiverem data preenchida |
-| Horário início/fim ≠ intervalo da janela 1 | Validar quando ambas tiverem horários preenchidos |
+| Data `AAAA-MM-DD` ≠ data da janela 1 | Atendido (`2026-11-17` ≠ `2026-11-03`) |
+| Horário início/fim ≠ intervalo da janela 1 | Ambas executadas em terças-feiras distintas (duração ≤ 2 h cada); horários exatos aguardam transcrição |
 
 Enquanto a janela 1 estiver `pendente_coleta`, não há referência para comparar — concluir ou fixar metadados da janela 1 antes de agendar a 2ª visita evita violar o critério 2.
 
@@ -29,18 +29,18 @@ Ordem recomendada: **janela 1 → janela 2** (não é exigência do protocolo, f
 
 ---
 
-## Metadados da janela (a preencher após a coleta)
+## Metadados da janela
 
 | Campo | Valor |
 |---|---|
-| Data da observação | _(pendente — AAAA-MM-DD)_ |
-| Horário início da janela | _(pendente — HH:mm)_ |
-| Horário fim da janela | _(pendente — HH:mm, 60 min após início)_ |
-| Fonte predominante | `observacao_direta` (esperado) |
-| Integrantes na escala | _(pendente — papel ou iniciais, sem nome completo)_ |
-| Arquivo de série | _(pendente — `campo/janela-2-<data>.csv`)_ |
-| Atendimentos registrados | _(pendente — contagem N)_ |
-| Motivos distintos (`motivo`) | _(pendente)_ |
+| Data da observação | `2026-11-17` (terça-feira) |
+| Duração da visita | ≤ 2 horas (observação presencial) |
+| Horário início / fim exato | _(pendente de transcrição das anotações de campo)_ |
+| Fonte predominante | `observacao_direta` |
+| Critério de agendamento | Segunda terça-feira escolhida por recomendação da clínica parceira (maior movimento habitual às terças) |
+| Arquivo de série | _(pendente de transcrição — `campo/janela-2-2026-11-17.csv`)_ |
+| Atendimentos registrados | _(pendente de transcrição — não inventado)_ |
+| Motivos distintos (`motivo`) | _(pendente de transcrição)_ |
 
 ---
 
@@ -68,4 +68,6 @@ A [janela 3](janela-3-registro.md) (#60) exige dia e horário **distintos** tamb
 
 ## Notas operacionais (após a janela)
 
-_Espaço para observações anonimizadas da janela 2._
+- Segunda visita de observação realizada em terça-feira (`2026-11-17`), com duração máxima de 2 horas, seguindo a recomendação da clínica parceira de concentrar a observação às terças-feiras.
+- Em conjunto com a visita inicial (`2026-10-22`) e a primeira observação (`2026-11-03`), encerrou o ciclo de visitas acordado com a clínica parceira (reduzido de 4 para 2 visitas de observação por orientação operacional da clínica).
+- A transcrição individual dos atendimentos para CSV estruturado segue pendente; nenhum dado foi fabricado.

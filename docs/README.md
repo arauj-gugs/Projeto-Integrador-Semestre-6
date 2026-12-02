@@ -15,7 +15,7 @@ Empresa **02** do 6º período de Engenharia de Computação (UNASP-EC, 2026/2).
 | Squad 3 — Tutor (F2), frente Canais | Jenifer Gomes |
 | Squad 4 — Campo e hardware, frente Borda | Philipe Gonçalves, Bruno Avelino |
 
-Demais colaboradores ativos em PRs, revisões, testes e correções da bancada (Cleive Costa, Kristian Apaza, Leonardo Portugal, Lucas Freitas Dias Gonçalves, Lucion e Pedro Brito) têm autoria registrada no histórico do repositório oficial e consolidada na ata de encerramento.
+Demais colaboradores ativos em PRs, revisões, testes e correções da bancada (Cleive Costa, Kristian Apaza, Leonardo Portugal, Lucas Freitas Dias Gonçalves e Pedro Brito) têm autoria registrada no histórico do repositório oficial e consolidada na ata de encerramento.
 
 ## Tema
 

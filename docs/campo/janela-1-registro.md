@@ -3,28 +3,28 @@
 | Campo | Valor |
 |---|---|
 | Issue | #58 |
-| Status | `pendente_coleta` |
+| Status | `observacao_realizada_pendente_transcricao` |
 | Protocolo | [protocolo-coleta.md](protocolo-coleta.md) |
 | Ficha | [ficha-observacao.md](ficha-observacao.md) |
-| Autorização | [autorizacao-clinica.md](autorizacao-clinica.md) — formalização escrita ainda pendente |
-| Última atualização | 2026-11-16 |
+| Autorização | [autorizacao-clinica.md](autorizacao-clinica.md) — acordo presencial com a clínica parceira (formalização escrita pendente) |
+| Última atualização | 2026-12-02 |
 
-A visita/entrevista de out/2026 ([entrevista-2026-10.md](entrevista-2026-10.md)) **não** substitui esta janela: não há cronometragem `inicio`/`fim` por atendimento na hora de observação. Até existir CSV versionado, a #58 permanece aberta.
+A visita inicial/entrevista ocorreu em **22/10/2026** ([entrevista-2026-10.md](entrevista-2026-10.md)). Por recomendação operacional da clínica parceira, o plano de quatro janelas foi ajustado para **duas visitas de observação** em terças-feiras de maior movimento (**03/11/2026** e **17/11/2026**), com duração máxima de 2 h cada. Esta janela foi executada em **03/11/2026**, permanecendo pendente apenas a transcrição estruturada linha a linha para CSV (#58).
 
 ---
 
-## Metadados da janela (a preencher após a coleta)
+## Metadados da janela
 
 | Campo | Valor |
 |---|---|
-| Data da observação | _(pendente — AAAA-MM-DD)_ |
-| Horário início da janela | _(pendente — HH:mm)_ |
-| Horário fim da janela | _(pendente — HH:mm, 60 min após início)_ |
-| Fonte predominante | `observacao_direta` (esperado) |
-| Integrantes na escala | _(pendente — papel ou iniciais, sem nome completo)_ |
-| Arquivo de série | _(pendente — `campo/janela-1-<data>.csv`)_ |
-| Atendimentos registrados | _(pendente — contagem N)_ |
-| Motivos distintos (`motivo`) | _(pendente)_ |
+| Data da observação | `2026-11-03` (terça-feira — início do mês) |
+| Duração da visita | ≤ 2 horas (observação presencial) |
+| Horário início / fim exato | _(pendente de transcrição das anotações de campo)_ |
+| Fonte predominante | `observacao_direta` |
+| Critério de agendamento | Recomendação da clínica parceira: terças-feiras — especialmente no início do mês — concentram maior movimento |
+| Arquivo de série | _(pendente de transcrição — `campo/janela-1-2026-11-03.csv`)_ |
+| Atendimentos registrados | _(pendente de transcrição — não inventado)_ |
+| Motivos distintos (`motivo`) | _(pendente de transcrição)_ |
 
 ---
 
@@ -51,4 +51,7 @@ A [janela 2](janela-2-registro.md) (#59) exige dia e horário **distintos** dest
 
 ## Notas operacionais (após a janela)
 
-_Espaço para observações anonimizadas da janela 1 (segregação, salas, volume) — alimenta itens abertos da entrevista._
+- Visita realizada em terça-feira de início de mês (`2026-11-03`), conforme recomendação da clínica parceira de que terças-feiras no começo do mês concentram maior demanda.
+- De fato confirmou-se movimento mais frequente no início de novembro em comparação a períodos mais calmos relatados na entrevista de 22/10.
+- Duração da visita limitada a no máximo 2 horas para não interferir na rotina da recepção.
+- Transcrição individual de cada atendimento para CSV estruturado permanece pendente; nenhum dado sintético foi inserido para substituir os registros reais.

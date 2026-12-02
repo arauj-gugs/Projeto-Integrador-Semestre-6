@@ -4,13 +4,13 @@
 |---|---|
 | Issue | [#65](https://github.com/arauj-gugs/Projeto-Integrador-Semestre-6/issues/65) |
 | Marco | S5 — Fatia vertical (02/11) |
-| Status | `pendente_coleta` |
+| Status | `parcial_pendente_transcricao` |
 | Protocolo | [protocolo-coleta.md](protocolo-coleta.md) |
-| Meta 40/4 | [janela-4-registro.md](janela-4-registro.md) (#61) |
-| Autorização | [autorizacao-clinica.md](autorizacao-clinica.md) — formalização escrita ainda pendente |
-| Última atualização | 2026-11-16 |
+| Meta 40/4 | [janela-4-registro.md](janela-4-registro.md) (#61 — ajustada para 2 visitas de observação por recomendação da clínica) |
+| Autorização | [autorizacao-clinica.md](autorizacao-clinica.md) — acordo presencial (formalização escrita pendente) |
+| Última atualização | 2026-12-02 |
 
-Base da calibração da **F1** (C-09): CSV anexo D versionado em [`campo/`](../../campo/README.md). Até existir o arquivo consolidado real, a **#65 permanece aberta**.
+Base da calibração da **F1** (C-09): CSV anexo D versionado em [`campo/`](../../campo/README.md). **Estado real das visitas:** a equipe realizou a visita inicial/entrevista em **22/10/2026** e **duas visitas de observação presencial** em **03/11/2026** e **17/11/2026** (ambas às terças-feiras, duração ≤ 2 h cada, reduzidas de 4 para 2 janelas por recomendação operacional da clínica parceira). Como os registros individuais de duração ainda não foram transcritos para CSV consolidado nem fecham as 4 janelas originais, a **#65 permanece aberta** e o sistema declara operação transitória com as ordens de grandeza da entrevista ([ADR-002](../adr/002-faixa-da-estimativa.md)).
 
 O [`exemplo-serie-anexo-d.csv`](../../campo/exemplo-serie-anexo-d.csv) serve só para formato e smoke de import — **não** fecha esta issue.
 
@@ -32,11 +32,11 @@ O [`exemplo-serie-anexo-d.csv`](../../campo/exemplo-serie-anexo-d.csv) serve só
 
 | Dependência | Estado |
 |---|---|
-| [#58](janela-1-registro.md) CSV `campo/janela-1-*.csv` | Pendente |
-| [#59](janela-2-registro.md) CSV janela 2 | Pendente |
-| [#60](janela-3-registro.md) CSV janela 3 | Pendente |
-| [#61](janela-4-registro.md) meta 40/4 na soma das quatro janelas | Pendente |
-| [#55](autorizacao-clinica.md) termo/reserva | Parcial |
+| [#58](janela-1-registro.md) CSV `campo/janela-1-2026-11-03.csv` | Visita realizada em `2026-11-03` (≤ 2 h); transcrição CSV pendente |
+| [#59](janela-2-registro.md) CSV `campo/janela-2-2026-11-17.csv` | Visita realizada em `2026-11-17` (≤ 2 h); transcrição CSV pendente |
+| [#60](janela-3-registro.md) Janela 3 | Não realizada — plano reduzido para 2 visitas de observação por recomendação da clínica parceira |
+| [#61](janela-4-registro.md) Janela 4 / meta 40/4 | Não realizada — plano reduzido para 2 visitas de observação por recomendação da clínica parceira |
+| [#55](autorizacao-clinica.md) termo/reserva | Parcial (acordo presencial de visita) |
 
 ---
 

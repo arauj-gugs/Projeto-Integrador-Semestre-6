@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Data | Outubro/2026 (notas de visita) |
+| Data | 2026-10-22 (visita inicial e entrevista) |
 | Papéis ouvidos | Responsável / recepção e equipe clínica |
 | Método | Notas manuais; sem gravação |
 | Anonimização | Sem nome de clínica, tutor, animal ou funcionário (C-07) |
@@ -26,6 +26,8 @@ Fonte bruta: rascunhos da equipe. Interpretação estruturada abaixo. Decisões 
 | Pico | ~15 |
 | Média | 6–7 |
 | Calmo | 3–4 |
+
+- **Calendário de observação (recomendação da clínica parceira):** por orientação operacional da clínica, as visitas de observação subsequentes foram ajustadas de 4 para **2 visitas presenciais** (além desta visita inicial de 22/10), marcadas às **terças-feiras** (**03/11/2026** e **17/11/2026**, duração ≤ 2 h cada), pois terça-feira — especialmente no início do mês — é o dia em que o movimento costuma ser mais frequente. Registros em [janela-1-registro.md](janela-1-registro.md) e [janela-2-registro.md](janela-2-registro.md).
 
 Picos citados: começo do ano, maio, fluxo pós-feriado; segundo semestre mais parado. Lembrete recorrente: o tutor "lembra" do animal nesses períodos.
 
