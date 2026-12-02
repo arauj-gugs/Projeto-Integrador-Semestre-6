@@ -1,8 +1,9 @@
 # ADR-002 — Forma da faixa de erro da estimativa
 
 Data: 2026-10-20
-Status: proposto
-Decidem: `<arquiteto>`, Squad 2 — Estimativa
+Última revisão: 2026-12-02
+Status: aceito (revisado em 2026-12-02)
+Decidem: Gustavo Vieira (arquiteto), Squad 2 — Estimativa
 
 ## Contexto
 
@@ -29,3 +30,15 @@ Opção 2. O tempo restante é a soma das durações dos atendimentos à frente,
 - Faixa larga nos primeiros dias, até a série crescer com os atendimentos reais.
 - O limiar de 8 amostras é arbitrário e será revisto no relatório de calibração (S5).
 - Em troca, a faixa nunca é negativa, é calculável à mão para conferência (RF-06) e o erro medido (RNF-04) tem interpretação direta.
+
+## Revisão (2026-12-02)
+
+### Por que a decisão original de 20/10 precisou ser revista
+
+1. **Outliers e atendimento aberto prolongado (defeito CT-B05 da bancada cruzada):** a especificação inicial não limitava o tempo decorrido de atendimentos abertos nem filtrava durações extremas quando ainda não havia referência de p90. Na bancada cruzada executada pela Empresa Mocha (item B05), um atendimento longo contaminou a estimativa com valores da ordem de milhares de minutos, mostrando que a regra original não se sustentava em operação real.
+2. **Descompasso entre a premissa de calibração e o estado versionado da série de campo:** o texto original de 20/10 assumia calibração imediata exclusivamente pela série consolidada em `campo/` (issue #65). Embora as visitas de campo tenham sido realizadas, a série consolidada ainda aguarda transcrição e validação final em `campo/serie-consolidada-*.csv`; manter a redação original sem declarar essa transição criava contradição entre o ADR e o estado do sistema.
+
+### O que mudou na decisão
+
+- **Proteção contra outliers e teto na simulação (CT-B05, PR #94):** mantém-se a Opção 2 (percentis empíricos p50–p90 por reamostragem com semente fixa `mulberry32` e limiar de 8 amostras), acrescida de teto para minutos decorridos de atendimento em curso e marcação/descarte de durações suspeitas quando não existe p90 de referência (`apps/api/src/estimativa/faixa.ts` e `apps/api/src/services/estimativa-servico.ts`).
+- **Operação transitória com ordens de grandeza da entrevista:** até o commit e importação da série consolidada das 4 janelas de observação (issue #65), o sistema opera explicitamente com as ordens de grandeza levantadas na entrevista de outubro ([`apps/api/tests/fixtures/serie-entrevista.csv`](../../apps/api/tests/fixtures/serie-entrevista.csv)) e fallback agregado, sinalizando estimativa degradada na API e nas telas. Assim que o CSV consolidado das 4 visitas for versionado e importado via RF-11, a calibração definitiva passa a substituir o fallback sem alteração de contrato.

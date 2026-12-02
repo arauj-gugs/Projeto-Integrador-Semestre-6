@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 |---|---|
-| Equipe | Empresa `<A/B>` — Fila Virtual |
+| Equipe | Empresa 02 — Fila Virtual |
 | Versão | v0.1 |
 | Data | 2026-10-14 |
 | RFC | [RFC-001 — Arquitetura do MVP](rfc/rfc-001-arquitetura-mvp.md) |

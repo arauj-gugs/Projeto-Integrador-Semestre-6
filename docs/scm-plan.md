@@ -1,6 +1,8 @@
 # SCM Plan — Fila Virtual
 
 > Documento que governa como o repositório funciona. Todos os PRs são avaliados pela aderência a este plano. Base: [processo](process.md).
+>
+> **Repositório oficial da Empresa 02:** `https://github.com/arauj-gugs/Projeto-Integrador-Semestre-6` (mantido por Gustavo Vieira / `arauj-gugs`). Este é o **único repositório oficial** a ser considerado na avaliação; forks pessoais (como `epilihP/Projeto-Integrador-Semestre-6`) são cópias auxiliares/históricas e não refletem o estado oficial de `main`.
 
 ---
 
