@@ -18,65 +18,16 @@ import {
 import { criarAtendimento } from "../fila/memoria.js";
 import { AtendimentoNaoEncontrado } from "../fila/erros-dominio.js";
 import { exigirEquipe, exigirEquipeOuDono } from "../auth/prontuario.js";
-
-const tutorBody = z
-  .object({
-    nome: z.string().min(1),
-    telefone: z.string().min(8),
-  })
-  .strict();
-
-const animalBody = z
-  .object({
-    tutor_id: z.string().uuid(),
-    nome: z.string().min(1),
-    especie_fila: especieSchema,
-    especie_detalhe: z.string().nullable().optional(),
-    porte: z.string().min(1),
-    sexo: z.string().nullable().optional(),
-    castrado: z.boolean().nullable().optional(),
-    raca: z.string().nullable().optional(),
-    nascido_em: z.string().datetime().nullable().optional(),
-  })
-  .strict();
-
-const pesoBody = z
-  .object({
-    kg: z.number().int().positive(),
-    medido_em: z.string().datetime().optional(),
-  })
-  .strict();
-
-const termoBody = z
-  .object({
-    tutor_id: z.string().uuid(),
-    animal_id: z.string().uuid(),
-    finalidade: z.string().min(1),
-  })
-  .strict();
-
-const agendamentoBody = z
-  .object({
-    animal_id: z.string().uuid(),
-    tipo: tipoAtendimentoSchema,
-    inicio_em: z.string().datetime(),
-    duracao_minutos: z.number().int().positive(),
-  })
-  .strict();
-
-const ingressoAnimalBody = z
-  .object({
-    tipo_atendimento: tipoAtendimentoSchema,
-    marcadores: z.array(z.enum(["reativo", "cio", "isolamento"])),
-  })
-  .strict();
-
-const acessoDonoBody = z
-  .object({
-    telefone: z.string().min(8),
-    pin: z.string().min(4),
-  })
-  .strict();
+import { rateLimitTutorAcesso } from "../http/rate-limit-acesso.js";
+import {
+  acessoDonoBody,
+  agendamentoBody,
+  animalBody,
+  ingressoAnimalBody,
+  pesoBody,
+  termoBody,
+  tutorBody,
+} from "../validacao/cadastro-zod.js";
 
 export type ValidacaoAnimalTermo =
   | { ok: true; animalId: string }
