@@ -55,7 +55,7 @@ const pesoBody = z
 const termoBody = z
   .object({
     tutor_id: z.string().uuid(),
-    animal_id: z.string().uuid().nullable().optional(),
+    animal_id: z.string().uuid(),
     finalidade: z.string().min(1),
   })
   .strict();
@@ -82,6 +82,60 @@ const acessoDonoBody = z
     pin: z.string().min(4),
   })
   .strict();
+
+export type ValidacaoAnimalTermo =
+  | { ok: true; animalId: string }
+  | {
+      ok: false;
+      status: 404 | 422;
+      body:
+        | { codigo: 404; mensagem: string }
+        | Array<{ codigo: 422; campo: string; mensagem: string }>;
+    };
+
+/**
+ * Valida em tempo de execução que animal_id está definido, existe e pertence ao tutor.
+ */
+export async function validarAnimalDoTermo(
+  tutorId: string,
+  animalId: string | null | undefined,
+): Promise<ValidacaoAnimalTermo> {
+  if (typeof animalId !== "string" || animalId.trim().length === 0) {
+    return {
+      ok: false,
+      status: 422,
+      body: [
+        {
+          codigo: 422,
+          campo: "animal_id",
+          mensagem: "animal_id obrigatorio",
+        },
+      ],
+    };
+  }
+  const animal = await obterAnimal(animalId);
+  if (!animal) {
+    return {
+      ok: false,
+      status: 404,
+      body: { codigo: 404, mensagem: "animal nao encontrado" },
+    };
+  }
+  if (animal.tutorId !== tutorId) {
+    return {
+      ok: false,
+      status: 422,
+      body: [
+        {
+          codigo: 422,
+          campo: "animal_id",
+          mensagem: "animal nao pertence ao tutor",
+        },
+      ],
+    };
+  }
+  return { ok: true, animalId };
+}
 
 function semPinParaDono<T extends { pinAcesso?: string }>(row: T): Omit<T, "pinAcesso"> {
   const { pinAcesso: _, ...resto } = row;
@@ -292,7 +346,18 @@ export async function registerCadastro(app: FastifyInstance): Promise<void> {
     if (!tutor) {
       return reply.status(404).send({ codigo: 404, mensagem: "tutor nao encontrado" });
     }
-    const termo = await registrarTermo(parsed.data);
+    const validacaoAnimal = await validarAnimalDoTermo(
+      parsed.data.tutor_id,
+      parsed.data.animal_id,
+    );
+    if (!validacaoAnimal.ok) {
+      return reply.status(validacaoAnimal.status).send(validacaoAnimal.body);
+    }
+    const termo = await registrarTermo({
+      tutor_id: parsed.data.tutor_id,
+      animal_id: validacaoAnimal.animalId,
+      finalidade: parsed.data.finalidade,
+    });
     return reply.status(201).send(termo);
   });
 
