@@ -1,0 +1,1 @@
+ALTER TABLE "pesos" ALTER COLUMN "kg" SET DATA TYPE double precision;

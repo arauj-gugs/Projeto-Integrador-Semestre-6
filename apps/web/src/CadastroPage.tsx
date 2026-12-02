@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from "react";
 import { api } from "./api";
+import { erroTelefoneEntrada, soDigitosTelefone } from "./telefone";
 import {
   OPCOES_ESPECIE,
   OPCOES_PORTE,
@@ -55,6 +62,14 @@ const ABAS: { id: Aba; rotulo: string }[] = [
   { id: "termo", rotulo: "Termo" },
   { id: "agenda", rotulo: "Agenda" },
 ];
+
+function hojeLocalIso(): string {
+  const agora = new Date();
+  const ano = agora.getFullYear();
+  const mes = String(agora.getMonth() + 1).padStart(2, "0");
+  const dia = String(agora.getDate()).padStart(2, "0");
+  return `${ano}-${mes}-${dia}`;
+}
 
 export function CadastroPage() {
   const [aba, setAba] = useState<Aba>("tutor");
@@ -115,9 +130,29 @@ export function CadastroPage() {
 
   useEffect(() => {
     if (!pesoAnimalId && animais[0]) setPesoAnimalId(animais[0].id);
-    if (!termoAnimalId && animais[0]) setTermoAnimalId(animais[0].id);
     if (!agendaAnimalId && animais[0]) setAgendaAnimalId(animais[0].id);
-  }, [animais, pesoAnimalId, termoAnimalId, agendaAnimalId]);
+  }, [animais, pesoAnimalId, agendaAnimalId]);
+
+  const animaisDoTutorTermo = useMemo(
+    () => animais.filter((a) => a.tutorId === termoTutorId),
+    [animais, termoTutorId],
+  );
+
+  useEffect(() => {
+    if (!termoTutorId) return;
+    if (
+      termoAnimalId &&
+      !animaisDoTutorTermo.some((a) => a.id === termoAnimalId)
+    ) {
+      setTermoAnimalId(animaisDoTutorTermo[0]?.id ?? "");
+      return;
+    }
+    if (!termoAnimalId && animaisDoTutorTermo[0]) {
+      setTermoAnimalId(animaisDoTutorTermo[0].id);
+    }
+  }, [termoTutorId, animaisDoTutorTermo, termoAnimalId]);
+
+  const hojeIso = hojeLocalIso();
 
   useEffect(() => {
     if (!pesoAnimalId) {
@@ -148,17 +183,30 @@ export function CadastroPage() {
     setErro("");
     setMsg("");
     setPinCriado(null);
+    const nome = tutorNome.trim();
+    if (!nome) {
+      setErro("Informe o nome do tutor");
+      return;
+    }
+    const erroTel = erroTelefoneEntrada(tutorTel);
+    if (erroTel) {
+      setErro(erroTel);
+      return;
+    }
+    const tel = soDigitosTelefone(tutorTel);
     try {
       const tutor = await api<Tutor>("/tutores", {
         method: "POST",
         ...perfilEquipe,
         body: JSON.stringify({
-          nome: tutorNome.trim(),
-          telefone: tutorTel.trim(),
+          nome,
+          telefone: tel,
         }),
       });
       setTutorNome("");
       setTutorTel("");
+      setAnimalTutorId(tutor.id);
+      setTermoTutorId(tutor.id);
       setPinCriado(tutor.pinAcesso ?? null);
       setMsg(
         tutor.pinAcesso
@@ -166,8 +214,12 @@ export function CadastroPage() {
           : "Tutor cadastrado",
       );
       await carregar();
-    } catch {
-      setErro("Falha ao cadastrar tutor (telefone obrigatório)");
+    } catch (err) {
+      setErro(
+        err instanceof Error
+          ? err.message
+          : "Falha ao cadastrar tutor (telefone obrigatório)",
+      );
     }
   }
 
@@ -175,17 +227,22 @@ export function CadastroPage() {
     e.preventDefault();
     setErro("");
     setMsg("");
+    const nome = animalNome.trim();
+    if (!nome) {
+      setErro("Informe o nome do animal");
+      return;
+    }
     try {
-      await api("/animais", {
+      const animal = await api<Animal>("/animais", {
         method: "POST",
         ...perfilEquipe,
         body: JSON.stringify({
           tutor_id: animalTutorId,
-          nome: animalNome.trim(),
+          nome,
           especie_fila: especieFila,
           especie_detalhe: especieDetalhe.trim() || null,
           porte: porte.trim(),
-          sexo: sexo.trim() || null,
+          sexo: sexo || null,
           castrado,
           raca: raca.trim() || null,
           nascido_em: nascidoEm ? new Date(nascidoEm).toISOString() : null,
@@ -195,14 +252,23 @@ export function CadastroPage() {
       setEspecieDetalhe("");
       setRaca("");
       setNascidoEm("");
+      setPesoAnimalId(animal.id);
+      setAgendaAnimalId(animal.id);
+      if (animal.tutorId === termoTutorId) {
+        setTermoAnimalId(animal.id);
+      }
       setMsg(
         porte === "grande"
           ? "Grande cadastrado (entrada só por agenda)"
           : "Animal cadastrado",
       );
       await carregar();
-    } catch {
-      setErro("Falha ao cadastrar animal (grande exige silvestre + detalhe)");
+    } catch (err) {
+      setErro(
+        err instanceof Error
+          ? err.message
+          : "Falha ao cadastrar animal (grande exige silvestre + detalhe)",
+      );
     }
   }
 
@@ -222,8 +288,10 @@ export function CadastroPage() {
         perfilEquipe,
       );
       setPesos(lista);
-    } catch {
-      setErro("Falha ao registrar peso");
+    } catch (err) {
+      setErro(
+        err instanceof Error ? err.message : "Falha ao registrar peso",
+      );
     }
   }
 
@@ -231,19 +299,30 @@ export function CadastroPage() {
     e.preventDefault();
     setErro("");
     setMsg("");
+    const finalidade = termoFinalidade.trim();
+    if (!finalidade) {
+      setErro("Informe a finalidade do termo");
+      return;
+    }
     try {
+      if (!termoAnimalId) {
+        setErro("Selecione o animal do tutor");
+        return;
+      }
       await api("/termos", {
         method: "POST",
         ...perfilEquipe,
         body: JSON.stringify({
           tutor_id: termoTutorId,
-          animal_id: termoAnimalId || null,
-          finalidade: termoFinalidade.trim(),
+          animal_id: termoAnimalId,
+          finalidade,
         }),
       });
       setMsg("Termo registrado");
-    } catch {
-      setErro("Falha ao registrar termo");
+    } catch (err) {
+      setErro(
+        err instanceof Error ? err.message : "Falha ao registrar termo",
+      );
     }
   }
 
@@ -251,6 +330,14 @@ export function CadastroPage() {
     e.preventDefault();
     setErro("");
     setMsg("");
+    const inicioData = new Date(agendaInicio);
+    if (
+      Number.isNaN(inicioData.getTime()) ||
+      inicioData.getTime() < Date.now() - 15 * 60 * 1000
+    ) {
+      setErro("Início não pode ser mais de 15 min no passado");
+      return;
+    }
     try {
       await api("/agendamentos", {
         method: "POST",
@@ -258,14 +345,16 @@ export function CadastroPage() {
         body: JSON.stringify({
           animal_id: agendaAnimalId,
           tipo: agendaTipo,
-          inicio_em: new Date(agendaInicio).toISOString(),
+          inicio_em: inicioData.toISOString(),
           duracao_minutos: Number(agendaDuracao),
         }),
       });
       setMsg("Agendamento criado");
       await carregar();
-    } catch {
-      setErro("Falha ao criar agendamento");
+    } catch (err) {
+      setErro(
+        err instanceof Error ? err.message : "Falha ao criar agendamento",
+      );
     }
   }
 
@@ -279,11 +368,21 @@ export function CadastroPage() {
       </header>
 
       {pinCriado ? (
-        <p className="flash flash--pin">
-          Guarde o PIN do tutor: <strong>{pinCriado}</strong> (só aparece agora)
-        </p>
+        <div className="flash flash--pin" role="status">
+          <span>
+            Guarde o PIN do tutor: <strong>{pinCriado}</strong> (só aparece agora)
+          </span>
+          <button
+            type="button"
+            className="ghost flash--pin__fechar"
+            aria-label="Fechar aviso do PIN"
+            onClick={() => setPinCriado(null)}
+          >
+            ×
+          </button>
+        </div>
       ) : null}
-      {msg && !pinCriado ? <p className="flash flash--ok">{msg}</p> : null}
+      {msg ? <p className="flash flash--ok">{msg}</p> : null}
       {erro ? <p className="flash flash--erro">{erro}</p> : null}
 
       <div className="abas" role="tablist" aria-label="Seções do cadastro">
@@ -319,7 +418,9 @@ export function CadastroPage() {
                   value={tutorTel}
                   onChange={(e) => setTutorTel(e.target.value)}
                   required
-                  minLength={8}
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  maxLength={18}
                 />
               </label>
               <button type="submit">Salvar tutor</button>
@@ -392,10 +493,12 @@ export function CadastroPage() {
               </label>
               <label>
                 Sexo
-                <input
-                  value={sexo}
-                  onChange={(e) => setSexo(e.target.value)}
-                />
+                <select value={sexo} onChange={(e) => setSexo(e.target.value)}>
+                  <option value="">—</option>
+                  <option value="macho">Macho</option>
+                  <option value="femea">Fêmea</option>
+                  <option value="nao_informado">Não informado</option>
+                </select>
               </label>
               <label className="check">
                 <input
@@ -417,12 +520,23 @@ export function CadastroPage() {
                 <input
                   type="date"
                   value={nascidoEm}
+                  max={hojeIso}
                   onChange={(e) => setNascidoEm(e.target.value)}
                 />
               </label>
-              <button type="submit" disabled={!animalTutorId}>
+              <button
+                type="submit"
+                disabled={!animalTutorId}
+                aria-describedby={animalTutorId ? undefined : "animal-submit-hint"}
+                title={animalTutorId ? undefined : "Cadastre ou selecione um tutor"}
+              >
                 Salvar animal
               </button>
+              {!animalTutorId ? (
+                <p id="animal-submit-hint" className="muted form-hint">
+                  Cadastre ou selecione um tutor para habilitar o envio.
+                </p>
+              ) : null}
             </form>
           ) : null}
 
@@ -444,19 +558,29 @@ export function CadastroPage() {
                 </select>
               </label>
               <label>
-                Kg (inteiro)
+                Kg
                 <input
                   type="number"
-                  min={1}
-                  step={1}
+                  min={0.01}
+                  step={0.01}
                   value={pesoKg}
                   onChange={(e) => setPesoKg(e.target.value)}
                   required
                 />
               </label>
-              <button type="submit" disabled={!pesoAnimalId}>
+              <button
+                type="submit"
+                disabled={!pesoAnimalId}
+                aria-describedby={pesoAnimalId ? undefined : "peso-submit-hint"}
+                title={pesoAnimalId ? undefined : "Cadastre ou selecione um animal"}
+              >
                 Registrar peso
               </button>
+              {!pesoAnimalId ? (
+                <p id="peso-submit-hint" className="muted form-hint">
+                  Cadastre ou selecione um animal para registrar peso.
+                </p>
+              ) : null}
               {pesos.length > 0 ? (
                 <ul className="agenda-lista">
                   {pesos.map((p) => (
@@ -487,13 +611,16 @@ export function CadastroPage() {
                 </select>
               </label>
               <label>
-                Animal (opcional)
+                Animal
                 <select
                   value={termoAnimalId}
                   onChange={(e) => setTermoAnimalId(e.target.value)}
+                  required
                 >
-                  <option value="">—</option>
-                  {animais.map((a) => (
+                  {animaisDoTutorTermo.length === 0 ? (
+                    <option value="">Cadastre um animal deste tutor</option>
+                  ) : null}
+                  {animaisDoTutorTermo.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.nome}
                     </option>
@@ -508,9 +635,25 @@ export function CadastroPage() {
                   required
                 />
               </label>
-              <button type="submit" disabled={!termoTutorId}>
+              <button
+                type="submit"
+                disabled={!termoTutorId || !termoAnimalId}
+                aria-describedby={
+                  termoTutorId && termoAnimalId ? undefined : "termo-submit-hint"
+                }
+                title={
+                  termoTutorId && termoAnimalId
+                    ? undefined
+                    : "Selecione tutor e animal deste tutor"
+                }
+              >
                 Registrar termo
               </button>
+              {!termoTutorId || !termoAnimalId ? (
+                <p id="termo-submit-hint" className="muted form-hint">
+                  Selecione um tutor com animal cadastrado para registrar termo.
+                </p>
+              ) : null}
             </form>
           ) : null}
 
@@ -566,14 +709,25 @@ export function CadastroPage() {
                 <input
                   type="number"
                   min={1}
+                  max={480}
                   value={agendaDuracao}
                   onChange={(e) => setAgendaDuracao(e.target.value)}
                   required
                 />
               </label>
-              <button type="submit" disabled={!agendaAnimalId}>
+              <button
+                type="submit"
+                disabled={!agendaAnimalId}
+                aria-describedby={agendaAnimalId ? undefined : "agenda-submit-hint"}
+                title={agendaAnimalId ? undefined : "Cadastre ou selecione um animal"}
+              >
                 Criar agendamento
               </button>
+              {!agendaAnimalId ? (
+                <p id="agenda-submit-hint" className="muted form-hint">
+                  Cadastre ou selecione um animal para agendar.
+                </p>
+              ) : null}
             </form>
           ) : null}
         </div>
