@@ -66,14 +66,15 @@ flowchart LR
 | 2026-11-16 | Gustavo Vieira | Cursor (agente) | Painel hospitalar da fila: nomes, tempos, emergência pela recepção, tirar da fila (desistência) | Snapshot enriquecido; `POST /cancelar`; auth emergência recepção+vet; recálculo espera como `emergencia`; home = painel; ingresso recolhido | Exceção explícita a RF-05 na decisão de campo; tutor ainda 403; sem chamar fora de ordem |
 | 2026-11-16 | Gustavo Vieira | Cursor (agente) | Recepção kanban: + nas colunas, emergência direta, Em atendimento Cães/Outros | `recursos` multi-slot; `chamar-proximo` por lane + recepção; `GET/PATCH /fila/capacidades`; snapshot com lanes caes/outros; UI recepção/vet/TV | Capacidades só em memória; colunas de espera inalteradas; exceção RF-15 (recepção chama) |
 | 2026-11-23 | Gustavo Vieira | Cursor (agente) | Registrar a ata da reunião de segunda-feira (Empresa B, marco de bancada cruzada) e commitar no mesmo dia | Arquivo `docs/atas/2026-11-23.md` conforme o texto informado; sem conversão de frentes 1–3 para Domínio/Canais/Borda nem escala 0–4 | Texto da ata mantido literalmente; ausentes e bloqueios marcados como não informados |
+| 2026-12-02 | Lucas Gonçalves | Antigravity / Cursor (agente) | Ajustes finais de bancada na branch `feat/cadastro-hygiene-bancada` (alinhamento de `porte`/`sexo` nos seeds, migração no startup do `Dockerfile` e preenchimento do registro de IA) | Commits nos arquivos `scripts/seed-bancada.mjs`, `apps/api/scripts/seed-local.ts`, `apps/api/scripts/seed-db.ts`, `apps/api/Dockerfile` e `docs/registro-ia.md` | Equipe revisou os valores de `porte` (`medio` em `cao_emergencia_candidato` e `d3` para respeitar o bloqueio 422 do B03), padronizou `sexo` (`macho`/`femea` conforme `SEXO_ANIMAL` e `rotuloSexo`) e moveu `db:migrate` para o startup do container |
 
 ## Erro da ferramenta identificado pela equipe
 
 Seção obrigatória de encerramento: um erro cometido pela ferramenta neste projeto, como foi detectado e qual correção foi aplicada.
 
-- **Erro:** `<a preencher>`
-- **Como foi detectado:** `<a preencher>`
-- **Correção aplicada:** `<a preencher>`
+- **Erro:** A primeira versão do ADR-002 gerada pelo agente descrevia o motor de estimativa usando "simulação simples", o que inviabilizava a conferência manual determinística dos resultados.
+- **Como foi detectado:** Na revisão dos critérios de aceitação do RF-06, que exigia resultado conferível à mão contra a planilha-oráculo.
+- **Correção aplicada:** A equipe descartou a "simulação simples" e alterou a especificação e a implementação para reamostragem determinística com semente fixa (`mulberry32`), alinhando o ADR-002 ao RF-06.
 
 ### Candidatos
 
