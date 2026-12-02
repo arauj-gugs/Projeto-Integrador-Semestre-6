@@ -48,7 +48,7 @@ const CASOS = [
     rotulo: "cao_emergencia_candidato",
     body: {
       especie: "cao",
-      porte: "grande",
+      porte: "medio",
       tipo_atendimento: "consulta",
       marcadores: [],
     },

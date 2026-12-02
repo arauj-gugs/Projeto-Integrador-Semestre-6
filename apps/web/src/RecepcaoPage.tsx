@@ -672,6 +672,11 @@ export function RecepcaoPage() {
               <button
                 type="submit"
                 disabled={!animalId || animaisWalkIn.length === 0}
+                title={
+                  !animalId || animaisWalkIn.length === 0
+                    ? "Cadastre um animal elegível para walk-in"
+                    : undefined
+                }
               >
                 Colocar na fila
               </button>
@@ -1136,6 +1141,11 @@ function FilaColuna({
             type="submit"
             className="primary fila-dialog__submit"
             disabled={modo === "animal" && !animalIdSel}
+            title={
+              modo === "animal" && !animalIdSel
+                ? "Nenhum animal cadastrado nesta espécie"
+                : undefined
+            }
           >
             Colocar na fila
           </button>

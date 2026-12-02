@@ -1,5 +1,6 @@
 import {
   boolean,
+  doublePrecision,
   integer,
   jsonb,
   pgTable,
@@ -46,7 +47,7 @@ export const pesos = pgTable("pesos", {
   animalId: uuid("animal_id")
     .notNull()
     .references(() => animais.id),
-  kg: integer("kg").notNull(),
+  kg: doublePrecision("kg").notNull(),
   medidoEm: timestamp("medido_em", { withTimezone: true }).notNull().defaultNow(),
 });
 
