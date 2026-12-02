@@ -3,6 +3,7 @@ import { and, eq, ne, sql } from "drizzle-orm";
 import type { TipoAtendimento } from "../estimativa/constantes.js";
 import type { SeriePorTipo } from "../estimativa/faixa.js";
 import { getDb } from "../db/client.js";
+import { diaNoFusoClinica } from "../http/dia-local.js";
 import { limparTodasAsTabelas } from "../db/reset.js";
 import {
   atendimentos,
@@ -190,7 +191,7 @@ export async function listarEncerrados(filtro?: {
       if (!a.fim_real) return false;
       if (filtro?.tipo && a.tipo !== filtro.tipo) return false;
       if (filtro?.dia) {
-        const dia = a.fim_real.toISOString().slice(0, 10);
+        const dia = diaNoFusoClinica(a.fim_real);
         if (dia !== filtro.dia) return false;
       }
       return true;

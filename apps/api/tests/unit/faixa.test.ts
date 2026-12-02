@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   calcularFaixa,
   estimarParaIngresso,
+  minutosDecorridosParaEstimativa,
   type SeriePorTipo,
 } from "../../src/estimativa/faixa.js";
 
@@ -114,6 +115,12 @@ describe("calcularFaixa (RF-06 / ADR-002)", () => {
       {},
     );
     expect(faixa).toEqual({ disponivel: false, motivo: "serie_vazia" });
+  });
+
+  it("minutosDecorridosParaEstimativa limita a 3× p90", () => {
+    const cap = minutosDecorridosParaEstimativa("vacina", 10_000, SERIE_EXEMPLO);
+    const p90Ref = 15;
+    expect(cap).toBeLessThanOrEqual(3 * p90Ref + 1);
   });
 
   it("faixa nunca é negativa mesmo com minutos decorridos altos", () => {

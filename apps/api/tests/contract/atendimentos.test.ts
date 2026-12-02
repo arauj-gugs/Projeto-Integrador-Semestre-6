@@ -58,6 +58,19 @@ describe("POST /atendimentos (contrato UC-01, RF-01)", () => {
     await app.close();
   });
 
+  it("retorna 422 quando porte grande no walk-in (RF-03)", async () => {
+    const app = await buildApp();
+    const response = await app.inject({
+      method: "POST",
+      url: "/atendimentos",
+      payload: { ...ingressoValido, porte: "grande" },
+    });
+    expect(response.statusCode).toBe(422);
+    const erros = erros422Schema.parse(response.json());
+    expect(erros.some((e) => e.campo === "porte")).toBe(true);
+    await app.close();
+  });
+
   it("retorna 422 com todos os erros quando vários campos faltam", async () => {
     const app = await buildApp();
 

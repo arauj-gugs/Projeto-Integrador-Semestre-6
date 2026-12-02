@@ -70,6 +70,17 @@ export function calcularErroAtendimento(
     };
   }
 
+  const tetoSemReferencia = 180;
+  if (p90Tipo === null && duracao_real_minutos > tetoSemReferencia) {
+    return {
+      erro_minutos,
+      erro_absoluto_minutos: Math.abs(erro_minutos),
+      duracao_real_minutos,
+      suspeita: true,
+      motivo_suspeita: "duracao_maior_3x_p90",
+    };
+  }
+
   return {
     erro_minutos,
     erro_absoluto_minutos: Math.abs(erro_minutos),

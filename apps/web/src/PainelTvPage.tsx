@@ -1,28 +1,12 @@
 import { useMemo } from "react";
 import { rotuloRisco, rotuloTipo } from "./rotulos";
 import { useFilaStream, type ItemFilaSnapshot } from "./useFilaStream";
+import { dataHoraCurta, faixaEspera, rotuloSubfila } from "./formato";
 
-function horaCurta(iso: string | null): string {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleTimeString("pt-BR", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-function faixaEspera(p50: number | null, p90: number | null): string {
-  if (p50 === null || p90 === null) return "Estimativa indisponível";
-  return `Entre ${p50} e ${p90} min`;
-}
-
-function tituloCaso(item: {
+function tituloPainel(item: {
   codigo: string;
   animal_nome: string | null;
-  tutor_nome: string | null;
 }): string {
-  if (item.animal_nome && item.tutor_nome) {
-    return `${item.animal_nome} · ${item.tutor_nome}`;
-  }
   if (item.animal_nome) return item.animal_nome;
   return item.codigo;
 }
@@ -33,10 +17,15 @@ export function PainelTvPage() {
   const colunas = useMemo(() => {
     const filas = snapshot?.filas ?? {};
     return {
-      caes: Object.entries(filas).filter(([k]) => k.startsWith("cao:")),
-      gatos: Object.entries(filas).filter(([k]) => k.startsWith("gato:")),
-      silvestres: Object.entries(filas).filter(([k]) =>
-        k.startsWith("silvestre:"),
+      caes: Object.entries(filas).filter(
+        ([k]) => k.startsWith("cao:") && !k.endsWith(":isolamento"),
+      ),
+      gatos: Object.entries(filas).filter(
+        ([k]) => k.startsWith("gato:") && !k.endsWith(":isolamento"),
+      ),
+      silvestres: Object.entries(filas).filter(
+        ([k]) =>
+          k.startsWith("silvestre:") && !k.endsWith(":isolamento"),
       ),
       isolamento: Object.entries(filas).filter(([k]) =>
         k.endsWith(":isolamento"),
@@ -57,7 +46,12 @@ export function PainelTvPage() {
           <span>Sala de espera</span>
         </p>
         <div className="painel-tv__meta">
-          {atualizando ? <span>Atualizando…</span> : null}
+          <span
+            className="aviso aviso--slot"
+            style={{ visibility: atualizando ? "visible" : "hidden" }}
+          >
+            Atualizando…
+          </span>
           <span>
             Isolamento:{" "}
             <span
@@ -108,10 +102,7 @@ function PainelTvEmAtendimento({
     codigo: string;
     tipo: string | null;
     inicio_real: string | null;
-    espera_atual_p50: number | null;
-    espera_atual_p90: number | null;
     animal_nome: string | null;
-    tutor_nome: string | null;
   }>;
 }) {
   return (
@@ -125,17 +116,13 @@ function PainelTvEmAtendimento({
         <ul className="em-curso__lista">
           {itens.map((emCurso) => (
             <li key={emCurso.id}>
-              <p className="em-curso__nome">{tituloCaso(emCurso)}</p>
+              <p className="em-curso__nome">{tituloPainel(emCurso)}</p>
               <p className="em-curso__meta">
                 {emCurso.codigo}
                 {emCurso.tipo ? ` · ${rotuloTipo(emCurso.tipo)}` : ""}
                 {" · começou "}
-                {horaCurta(emCurso.inicio_real)}
-                {" · "}
-                {faixaEspera(
-                  emCurso.espera_atual_p50,
-                  emCurso.espera_atual_p90,
-                )}
+                {dataHoraCurta(emCurso.inicio_real)}
+                {" · Em atendimento"}
               </p>
             </li>
           ))}
@@ -154,42 +141,49 @@ function ColunaTv({
   variante: "cao" | "gato" | "silvestre" | "isolamento";
   entradas: [string, ItemFilaSnapshot[]][];
 }) {
-  const itens = entradas.flatMap(([, lista]) => lista);
+  const total = entradas.reduce((n, [, lista]) => n + lista.length, 0);
   return (
     <div className={`fila-col fila-col--${variante}`}>
       <div className="fila-col__cabeca">
         {titulo}
-        <span className="fila-col__count">{itens.length}</span>
+        <span className="fila-col__count">{total}</span>
       </div>
       <div className="fila-col__corpo">
-        {itens.length === 0 ? <p className="muted">Vazia</p> : null}
-        <ul className="fila-linhas">
-          {itens.map((i) => (
-            <li
-              key={i.id}
-              className={
-                i.emergencia ? "fila-linha fila-linha--emergencia" : "fila-linha"
-              }
-            >
-              <div className="fila-linha__topo">
-                <span className="fila-linha__pos">{i.posicao}</span>
-                <strong className="fila-linha__nome">{tituloCaso(i)}</strong>
-                {i.emergencia ? (
-                  <span className="badge badge--emergencia">Emergência</span>
-                ) : null}
-              </div>
-              <p className="fila-linha__detalhe">
-                {i.codigo}
-                {i.tipo ? ` · ${rotuloTipo(i.tipo)}` : ""}
-                {` · ${rotuloRisco(i.risco)}`}
-              </p>
-              <p className="fila-linha__tempo">
-                Entrou {horaCurta(i.criado_em)} ·{" "}
-                {faixaEspera(i.espera_atual_p50, i.espera_atual_p90)}
-              </p>
-            </li>
-          ))}
-        </ul>
+        {entradas.length === 0 ? <p className="muted">Vazia</p> : null}
+        {entradas.map(([chave, lista]) => (
+          <div key={chave} className="fila-subfila">
+            <p className="fila-subfila__titulo muted">{rotuloSubfila(chave)}</p>
+            <ul className="fila-linhas">
+              {lista.map((i) => (
+                <li
+                  key={i.id}
+                  className={
+                    i.emergencia
+                      ? "fila-linha fila-linha--emergencia"
+                      : "fila-linha"
+                  }
+                >
+                  <div className="fila-linha__topo">
+                    <span className="fila-linha__pos">{i.posicao}</span>
+                    <strong className="fila-linha__nome">{tituloPainel(i)}</strong>
+                    {i.emergencia ? (
+                      <span className="badge badge--emergencia">Emergência</span>
+                    ) : null}
+                  </div>
+                  <p className="fila-linha__detalhe">
+                    {i.codigo}
+                    {i.tipo ? ` · ${rotuloTipo(i.tipo)}` : ""}
+                    {` · ${rotuloRisco(i.risco)}`}
+                  </p>
+                  <p className="fila-linha__tempo">
+                    Entrou {dataHoraCurta(i.criado_em)} ·{" "}
+                    {faixaEspera(i.espera_atual_p50, i.espera_atual_p90)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </div>
   );

@@ -31,6 +31,33 @@ export type EstimativaIndisponivel = {
 
 export type EstimativaFaixa = EstimativaDisponivel | EstimativaIndisponivel;
 
+/** p90 de durações do tipo (fallback agregado), para teto de outlier. */
+export function referenciaP90DuracaoTipo(
+  tipo: TipoAtendimento,
+  serie: SeriePorTipo,
+): number | null {
+  const resolvido = poolDoTipo(tipo, serie);
+  if (!resolvido) {
+    return null;
+  }
+  const pool = [...resolvido.pool].sort((a, b) => a - b);
+  if (pool.length === 0) {
+    return null;
+  }
+  const idx = Math.ceil(0.9 * pool.length) - 1;
+  return pool[Math.max(0, idx)]!;
+}
+
+export function minutosDecorridosParaEstimativa(
+  tipo: TipoAtendimento,
+  decorridos: number,
+  serie: SeriePorTipo,
+): number {
+  const p90 = referenciaP90DuracaoTipo(tipo, serie);
+  const teto = p90 !== null ? 3 * p90 : 180;
+  return Math.min(Math.max(0, decorridos), teto);
+}
+
 function poolDoTipo(
   tipo: TipoAtendimento,
   serie: SeriePorTipo,
