@@ -78,6 +78,7 @@ Retomar os três resultados: estimativa da espera (F1), acionamento do tutor (F2
 ## 8. Plano alternativo
 
 Se a produção estiver indisponível:
+
 - registrar horário e mensagem observada;
 - não apresentar dado fictício como resultado real;
 - usar capturas ou logs versionados, identificando-os como evidência anterior;
