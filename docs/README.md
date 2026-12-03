@@ -36,6 +36,10 @@ Stack: Node.js 24 + Fastify + Zod, React + Vite, PostgreSQL ([ADR-004](adr/004-e
 
 ## Links
 
+- [Manual do usuário](manual-usuario.md)
+- [Gestão — riscos e custos](gestao/riscos-e-custos.md) · [EAP e escopo](gestao/eap-e-escopo.md)
+- [Roteiro de demonstração — Anexo H](roteiro-demonstracao.md)
+
 - [Processo](process.md)
 - [Métricas](metrics.md)
 - [Requisitos](requirements/)

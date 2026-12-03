@@ -97,7 +97,8 @@ Validar fila em `https://<projeto>.vercel.app/#/recepcao` (SSE ou polling ≤ 5 
 - [x] `CORS_ORIGIN=https://fila-virtual-lemon.vercel.app` (serviço `fila-virtual-api-hfio`)
 - [x] Seed concluído (`npm run seed:bancada` contra hfio)
 - [x] Manual com URL Render ([manual-bancada.md](../manual-bancada.md)); Vercel após primeiro deploy
-- [ ] Monitor RNF-10 configurado ([monitor-rnf10.md](monitor-rnf10.md))
+- [x] Monitor RNF-10 criado no serviço externo e verificado (ativação/evidência pendentes; ver [monitor-rnf10.md](monitor-rnf10.md))
+- [x] Procedimento, URL, intervalo pretendido e campos de evidência documentados em [monitor-rnf10.md](monitor-rnf10.md)
 
 ---
 
