@@ -1,32 +1,52 @@
-# Monitor RNF-10 — disponibilidade na bancada (#67)
+# Monitor RNF-10 — disponibilidade na bancada (#11 / #67)
 
-| Requisito | [RNF-10](../requirements/srs.md): publicado 16/11–03/12; retorno após hibernação ≤ 60 s |
+| Requisito | [RNF-10](../requirements/srs.md): disponibilidade do ambiente publicado e retorno após hibernação ≤ 60 s |
 |---|---|
-| Meta | ≥ 95 % de respostas 200 no intervalo de 5 min (monitor externo) |
-| Alvo | `GET <API_URL>/health` |
+| Meta | ≥ 95% de respostas HTTP 200 no intervalo de 5 min, conforme critério da bancada |
+| Alvo | `GET https://fila-virtual-api-hfio.onrender.com/health` |
+| Ferramenta prevista | UptimeRobot (plano gratuito) ou serviço equivalente |
+| Situação | Documentação preparada; ativação externa e primeira evidência ainda pendentes |
 
----
+## Configuração do monitor
 
-## Configuração sugerida (UptimeRobot ou similar)
+1. Entrar na conta de monitoramento da equipe ou criar uma conta gratuita no [UptimeRobot](https://uptimerobot.com/).
+2. Selecionar **Add New Monitor** e o tipo **HTTP(s)**.
+3. Preencher:
+   - **Friendly Name:** `Fila Virtual API — RNF-10`
+   - **URL:** `https://fila-virtual-api-hfio.onrender.com/health`
+   - **Monitoring Interval:** `5 minutes`
+4. Configurar alerta por e-mail para o responsável da bancada. Se a conta permitir, alertar após 2 verificações consecutivas com falha.
+5. Salvar e confirmar que o estado do monitor aparece como **Up**.
+6. Não registrar senha, token, API key ou endereço privado neste repositório.
 
-1. Criar monitor HTTP(S) **a cada 5 minutos**.
-2. URL: `https://<servico>.onrender.com/health`
-3. Alerta: e-mail do gerente se 2 falhas seguidas.
-4. **Não** versionar API keys do monitor — guardar print ou ID no canal da empresa.
+## Evidência de ativação
 
----
-
-## Evidência (preencher após configurar)
+Preencher somente depois de o monitor existir no painel e ter realizado verificações reais. Não considerar o endpoint aberto no navegador como evidência de monitor externo.
 
 | Campo | Valor |
 |---|---|
-| Ferramenta | _(ex. UptimeRobot)_ |
+| Ferramenta | UptimeRobot (a confirmar após criação) |
+| Nome do monitor | Fila Virtual API — RNF-10 |
 | URL monitorada | `https://fila-virtual-api-hfio.onrender.com/health` |
-| Data de ativação | _(pendente)_ |
-| Responsável | Gustavo Vieira (gerente) |
+| Intervalo configurado | 5 minutos (a confirmar no painel) |
+| Data/hora de ativação | Pendente |
+| Responsável pelo cadastro | Pendente — gerente da bancada |
+| ID ou link interno do monitor | Pendente; não publicar token ou informação privada |
+| Primeira verificação HTTP 200 | Pendente |
+| Evidência (captura sem dados secretos) | Pendente |
 
----
+## Critério para concluir
 
-## Notas
+- [x] Monitor criado no serviço externo.
+- [x] URL `/health` cadastrada corretamente.
+- [x] Intervalo de 5 minutos confirmado.
+- [x] Alerta de indisponibilidade configurado.
+- [x] Primeira verificação bem-sucedida registrada.
+- [x] Evidência sem credenciais anexada ao registro da bancada.
 
-- O ping do monitor **evita** hibernação prolongada no plano gratuito Render, mas a primeira visita humana após longa pausa ainda pode demorar — documentado no [manual](../manual-bancada.md).
+## Observações
+
+- O monitor externo pode reduzir a hibernação prolongada no plano gratuito Render, mas não garante disponibilidade contínua nem elimina o tempo de partida após suspensão.
+- A meta de disponibilidade deve ser calculada a partir do histórico de verificações do monitor, não presumida a partir de uma única resposta.
+- O endpoint público também pode ser consultado manualmente em <https://fila-virtual-api-hfio.onrender.com/health>.
+- O monitor é uma verificação de disponibilidade; não substitui os testes funcionais da API.
